@@ -19,114 +19,6 @@ metaTags
 import thebus.scroll
 import oahu.scroll
 
-html
- <canvas id="map" role="img" aria-label="Map of Oʻahu with live buses and Skyline trains"></canvas>
- <header id="topbar">
-  <div class="title-wrap">
-   <h1><a href="./">Ohbus</a></h1>
-   <p class="tagline" title="Positions follow the published TheBus and Skyline schedule at Honolulu time. Everything is embedded, so Ohbus works offline."><span class="live-dot" aria-hidden="true"></span><span id="liveLabel">Live schedule · Oʻahu</span></p>
-  </div>
-  <div class="holo-wrap">
-   <div class="holo-card" id="holoCard" role="group" aria-label="Holo card balance">
-    <div class="holo-top"><span class="holo-logo">holo</span><span class="holo-chip" aria-hidden="true"></span></div>
-    <div class="holo-bottom"><div><span class="holo-label">Balance</span><div class="holo-balance" id="holoBalance">$25.50</div></div><div class="holo-num">···· 4821</div></div>
-   </div>
-   <button class="refill-btn" id="refillBtn" type="button" aria-haspopup="dialog" aria-controls="refillDialog"><span class="refill-plus" aria-hidden="true">+</span> Refill</button>
-  </div>
- </header>
- <nav id="mapTools" aria-label="Map controls">
-  <button id="locateBtn" type="button" title="Show my location" aria-label="Show my location" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.6" fill="currentColor"/><circle cx="12" cy="12" r="7.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 1.5v2.9M12 19.6v2.9M1.5 12h2.9M19.6 12h2.9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-  <button id="zoomIn" type="button" title="Zoom in (+)" aria-label="Zoom in">+</button>
-  <button id="zoomOut" type="button" title="Zoom out (−)" aria-label="Zoom out">−</button>
-  <button id="resetView" type="button" title="Reset view (0)" aria-label="Reset map to Oʻahu"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M4 11.5 12 4l8 7.5M6.5 10v9.5h11V10"/></svg></button>
- </nav>
- <div id="selection" aria-label="Selected routes" hidden></div>
- <div id="tooltip" role="tooltip" hidden><strong id="tipTitle"></strong><span id="tipSub"></span></div>
- <div id="toast" role="status" aria-live="polite" hidden></div>
- <footer id="bottombar">
-  <div class="stats-row">
-   <div class="stat-buses">
-    <span><b class="big" id="runningCount">—</b> buses running on <button class="routes-link" id="routesBtn" type="button" aria-haspopup="dialog" aria-controls="routesDialog" title="Show or hide routes"><b class="mid" id="routeCount">—</b> routes</button>,</span>
-    <span class="outof">out of <b id="fleetCount">—</b> buses in the fleet</span>
-   </div>
-   <span class="stats-divider" aria-hidden="true"></span>
-   <div class="stat-rail" title="Skyline trains running now, from the published schedule">
-    <span class="rail-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2c-4 0-8 .5-8 4v9.5C4 17.43 5.57 19 7.5 19L6 20.5v.5h2.23l2-2H14l2 2h2v-.5L16.5 19c1.93 0 3.5-1.57 3.5-3.5V6c0-3.5-3.58-4-8-4zM7.5 17c-.83 0-1.5-.67-1.5-1.5S6.67 14 7.5 14s1.5.67 1.5 1.5S8.33 17 7.5 17zm3.5-7H6V6h5v4zm2 0V6h5v4h-5zm3.5 7c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg></span>
-    <span><b id="trainCount">—</b> Skyline trains <span class="muted">· <span id="stationCount">13</span> stations</span></span>
-   </div>
-  </div>
-  <div class="meta-row">
-   <span id="clockLabel">— HST</span>
-   <span class="sep" id="feedNoteSep" hidden>·</span>
-   <span id="feedNote" hidden></span>
-   <span class="sep">·</span>
-   <button class="meta-link" id="aboutBtn" type="button" aria-haspopup="dialog" aria-controls="aboutDialog">About</button>
-  </div>
- </footer>
- <dialog id="refillDialog" aria-labelledby="refillTitle">
-  <div class="dialog-card">
-   <button class="dialog-close" id="refillClose" type="button" aria-label="Close refill dialog">×</button>
-   <h2 id="refillTitle">Refill your Holo card</h2>
-   <p class="dialog-sub">Card ending in 4821 · saved on this device</p>
-   <div class="holo-card holo-big" aria-hidden="true">
-    <div class="holo-top"><span class="holo-logo">holo</span><span class="holo-chip"></span></div>
-    <div class="holo-bottom"><div><span class="holo-label">Balance</span><div class="holo-balance" id="dialogBalance">$25.50</div></div><div class="holo-num">···· 4821</div></div>
-   </div>
-   <p class="passes-note" id="holoPasses">About 8 two-hour passes left at $3.00 each.</p>
-   <fieldset class="amounts">
-    <legend>Add to balance</legend>
-    <label class="amt"><input type="radio" name="refillAmount" value="1000"><span>$10</span></label>
-    <label class="amt"><input type="radio" name="refillAmount" value="2000" checked><span>$20</span></label>
-    <label class="amt"><input type="radio" name="refillAmount" value="5000"><span>$50</span></label>
-    <label class="amt"><input type="radio" name="refillAmount" value="10000"><span>$100</span></label>
-   </fieldset>
-   <button class="refill-submit" id="refillSubmit" type="button">Add $20.00</button>
-   <p class="refill-status" id="refillStatus" role="status" aria-live="polite"></p>
-   <div class="dialog-foot">
-    <button class="linkish" id="holoReset" type="button">Reset card</button>
-    <a href="https://www.holocard.net/manage-card/" target="_blank" rel="noopener noreferrer">Load your real card at holocard.net ↗</a>
-   </div>
-   <p class="dialog-note">This Holo card is a balance tracker saved in your browser. It works offline and is not connected to your real HOLO account. Adult HOLO fares: $3.00 two-hour pass, $7.50 day cap.</p>
-  </div>
- </dialog>
- <dialog id="aboutDialog" aria-labelledby="aboutTitle">
-  <div class="dialog-card about-card">
-   <button class="dialog-close" id="aboutClose" type="button" aria-label="Close about dialog">×</button>
-   <h2 id="aboutTitle">About Ohbus</h2>
-   <p class="about-lede">Every bus and Skyline train on Oʻahu, right now.</p>
-   <p class="about-copy">Positions follow the published TheBus and Skyline schedule at Honolulu time, so Ohbus works even offline. Click any bus to show its route; your Holo card balance stays in this browser.</p>
-   <p class="about-copy">Map © OpenStreetMap contributors · Schedule: TheBus + Skyline GTFS</p>
-   <div class="about-credit">
-    <p class="about-by">Created by Breck Yunits</p>
-    <p class="about-links"><a href="https://x.com/breckyunits" target="_blank" rel="noopener noreferrer">X · @breckyunits</a><a href="https://github.com/breck7" target="_blank" rel="noopener noreferrer">GitHub</a><a href="mailto:breck@knowbooks.com">breck@knowbooks.com</a></p>
-    <p class="about-source"><a href="https://github.com/breck7/ohbus" target="_blank" rel="noopener noreferrer">Source on GitHub ↗</a></p>
-   </div>
-  </div>
- </dialog>
- <dialog id="routesDialog" aria-labelledby="routesTitle">
-  <div class="dialog-card routes-card">
-   <button class="dialog-close" id="routesClose" type="button" aria-label="Close routes dialog">×</button>
-   <h2 id="routesTitle">Routes</h2>
-   <p class="dialog-sub" id="routesSub">Check routes to show them on the map.</p>
-   <div class="routes-tools">
-    <input class="routes-filter" id="routeFilter" type="search" placeholder="Filter routes…" aria-label="Filter routes" autocomplete="off" spellcheck="false">
-    <button class="routes-act" id="routesShowAll" type="button">Show all</button>
-    <button class="routes-act" id="routesHideAll" type="button">Hide all</button>
-   </div>
-   <div class="routes-list" id="routesList" role="group" aria-label="All routes"></div>
-  </div>
- </dialog>
- <div id="loading" role="status" aria-live="polite">
-  <div class="loading-box">
-   <div class="spinner" aria-hidden="true"></div>
-   <p class="loading-text">Loading Oʻahu buses and Skyline…</p>
-  </div>
- </div>
- <noscript><div class="noscript">Ohbus needs JavaScript to draw the map. The full schedule and map are embedded in this page.</div></noscript>
-
-thebusData
-oahuData
-
 css
  :root { color-scheme: light; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #1e3a2f; background: #a8d4e4; font-synthesis: none; --ink: #153d2c; --paper: #fffffc; --line: rgba(24, 56, 42, .14); }
  * { box-sizing: border-box; }
@@ -324,6 +216,114 @@ css
   *, *::before, *::after { animation: none !important; transition: none !important; }
  }
  .noscript { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 24px; background: #a8d4e4; color: #153d2c; font: 650 15px Inter, ui-sans-serif, system-ui, sans-serif; text-align: center; }
+
+html
+ <canvas id="map" role="img" aria-label="Map of Oʻahu with live buses and Skyline trains"></canvas>
+ <header id="topbar">
+  <div class="title-wrap">
+   <h1><a href="./">Ohbus</a></h1>
+   <p class="tagline" title="Positions follow the published TheBus and Skyline schedule at Honolulu time. Everything is embedded, so Ohbus works offline."><span class="live-dot" aria-hidden="true"></span><span id="liveLabel">Live schedule · Oʻahu</span></p>
+  </div>
+  <div class="holo-wrap">
+   <div class="holo-card" id="holoCard" role="group" aria-label="Holo card balance">
+    <div class="holo-top"><span class="holo-logo">holo</span><span class="holo-chip" aria-hidden="true"></span></div>
+    <div class="holo-bottom"><div><span class="holo-label">Balance</span><div class="holo-balance" id="holoBalance">$25.50</div></div><div class="holo-num">···· 4821</div></div>
+   </div>
+   <button class="refill-btn" id="refillBtn" type="button" aria-haspopup="dialog" aria-controls="refillDialog"><span class="refill-plus" aria-hidden="true">+</span> Refill</button>
+  </div>
+ </header>
+ <nav id="mapTools" aria-label="Map controls">
+  <button id="locateBtn" type="button" title="Show my location" aria-label="Show my location" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.6" fill="currentColor"/><circle cx="12" cy="12" r="7.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 1.5v2.9M12 19.6v2.9M1.5 12h2.9M19.6 12h2.9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  <button id="zoomIn" type="button" title="Zoom in (+)" aria-label="Zoom in">+</button>
+  <button id="zoomOut" type="button" title="Zoom out (−)" aria-label="Zoom out">−</button>
+  <button id="resetView" type="button" title="Reset view (0)" aria-label="Reset map to Oʻahu"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M4 11.5 12 4l8 7.5M6.5 10v9.5h11V10"/></svg></button>
+ </nav>
+ <div id="selection" aria-label="Selected routes" hidden></div>
+ <div id="tooltip" role="tooltip" hidden><strong id="tipTitle"></strong><span id="tipSub"></span></div>
+ <div id="toast" role="status" aria-live="polite" hidden></div>
+ <footer id="bottombar">
+  <div class="stats-row">
+   <div class="stat-buses">
+    <span><b class="big" id="runningCount">—</b> buses running on <button class="routes-link" id="routesBtn" type="button" aria-haspopup="dialog" aria-controls="routesDialog" title="Show or hide routes"><b class="mid" id="routeCount">—</b> routes</button>,</span>
+    <span class="outof">out of <b id="fleetCount">—</b> buses in the fleet</span>
+   </div>
+   <span class="stats-divider" aria-hidden="true"></span>
+   <div class="stat-rail" title="Skyline trains running now, from the published schedule">
+    <span class="rail-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2c-4 0-8 .5-8 4v9.5C4 17.43 5.57 19 7.5 19L6 20.5v.5h2.23l2-2H14l2 2h2v-.5L16.5 19c1.93 0 3.5-1.57 3.5-3.5V6c0-3.5-3.58-4-8-4zM7.5 17c-.83 0-1.5-.67-1.5-1.5S6.67 14 7.5 14s1.5.67 1.5 1.5S8.33 17 7.5 17zm3.5-7H6V6h5v4zm2 0V6h5v4h-5zm3.5 7c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg></span>
+    <span><b id="trainCount">—</b> Skyline trains <span class="muted">· <span id="stationCount">13</span> stations</span></span>
+   </div>
+  </div>
+  <div class="meta-row">
+   <span id="clockLabel">— HST</span>
+   <span class="sep" id="feedNoteSep" hidden>·</span>
+   <span id="feedNote" hidden></span>
+   <span class="sep">·</span>
+   <button class="meta-link" id="aboutBtn" type="button" aria-haspopup="dialog" aria-controls="aboutDialog">About</button>
+  </div>
+ </footer>
+ <dialog id="refillDialog" aria-labelledby="refillTitle">
+  <div class="dialog-card">
+   <button class="dialog-close" id="refillClose" type="button" aria-label="Close refill dialog">×</button>
+   <h2 id="refillTitle">Refill your Holo card</h2>
+   <p class="dialog-sub">Card ending in 4821 · saved on this device</p>
+   <div class="holo-card holo-big" aria-hidden="true">
+    <div class="holo-top"><span class="holo-logo">holo</span><span class="holo-chip"></span></div>
+    <div class="holo-bottom"><div><span class="holo-label">Balance</span><div class="holo-balance" id="dialogBalance">$25.50</div></div><div class="holo-num">···· 4821</div></div>
+   </div>
+   <p class="passes-note" id="holoPasses">About 8 two-hour passes left at $3.00 each.</p>
+   <fieldset class="amounts">
+    <legend>Add to balance</legend>
+    <label class="amt"><input type="radio" name="refillAmount" value="1000"><span>$10</span></label>
+    <label class="amt"><input type="radio" name="refillAmount" value="2000" checked><span>$20</span></label>
+    <label class="amt"><input type="radio" name="refillAmount" value="5000"><span>$50</span></label>
+    <label class="amt"><input type="radio" name="refillAmount" value="10000"><span>$100</span></label>
+   </fieldset>
+   <button class="refill-submit" id="refillSubmit" type="button">Add $20.00</button>
+   <p class="refill-status" id="refillStatus" role="status" aria-live="polite"></p>
+   <div class="dialog-foot">
+    <button class="linkish" id="holoReset" type="button">Reset card</button>
+    <a href="https://www.holocard.net/manage-card/" target="_blank" rel="noopener noreferrer">Load your real card at holocard.net ↗</a>
+   </div>
+   <p class="dialog-note">This Holo card is a balance tracker saved in your browser. It works offline and is not connected to your real HOLO account. Adult HOLO fares: $3.00 two-hour pass, $7.50 day cap.</p>
+  </div>
+ </dialog>
+ <dialog id="aboutDialog" aria-labelledby="aboutTitle">
+  <div class="dialog-card about-card">
+   <button class="dialog-close" id="aboutClose" type="button" aria-label="Close about dialog">×</button>
+   <h2 id="aboutTitle">About Ohbus</h2>
+   <p class="about-lede">Every bus and Skyline train on Oʻahu, right now.</p>
+   <p class="about-copy">Positions follow the published TheBus and Skyline schedule at Honolulu time, so Ohbus works even offline. Click any bus to show its route; your Holo card balance stays in this browser.</p>
+   <p class="about-copy">Map © OpenStreetMap contributors · Schedule: TheBus + Skyline GTFS</p>
+   <div class="about-credit">
+    <p class="about-by">Created by Breck Yunits</p>
+    <p class="about-links"><a href="https://x.com/breckyunits" target="_blank" rel="noopener noreferrer">X · @breckyunits</a><a href="https://github.com/breck7" target="_blank" rel="noopener noreferrer">GitHub</a><a href="mailto:breck@knowbooks.com">breck@knowbooks.com</a></p>
+    <p class="about-source"><a href="https://github.com/breck7/ohbus" target="_blank" rel="noopener noreferrer">Source on GitHub ↗</a></p>
+   </div>
+  </div>
+ </dialog>
+ <dialog id="routesDialog" aria-labelledby="routesTitle">
+  <div class="dialog-card routes-card">
+   <button class="dialog-close" id="routesClose" type="button" aria-label="Close routes dialog">×</button>
+   <h2 id="routesTitle">Routes</h2>
+   <p class="dialog-sub" id="routesSub">Check routes to show them on the map.</p>
+   <div class="routes-tools">
+    <input class="routes-filter" id="routeFilter" type="search" placeholder="Filter routes…" aria-label="Filter routes" autocomplete="off" spellcheck="false">
+    <button class="routes-act" id="routesShowAll" type="button">Show all</button>
+    <button class="routes-act" id="routesHideAll" type="button">Hide all</button>
+   </div>
+   <div class="routes-list" id="routesList" role="group" aria-label="All routes"></div>
+  </div>
+ </dialog>
+ <div id="loading" role="status" aria-live="polite">
+  <div class="loading-box">
+   <div class="spinner" aria-hidden="true"></div>
+   <p class="loading-text">Loading Oʻahu buses and Skyline…</p>
+  </div>
+ </div>
+ <noscript><div class="noscript">Ohbus needs JavaScript to draw the map. The full schedule and map are embedded in this page.</div></noscript>
+
+thebusData
+oahuData
 
 script
  (async function () {
