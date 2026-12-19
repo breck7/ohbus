@@ -259,8 +259,8 @@ body.offline .live-dot { background: #d98a1f; animation: none; }
 <footer id="bottombar">
  <div class="stats-row">
   <div class="stat-buses">
-   <span><b class="big" id="runningCount">—</b> buses running on <button class="routes-link" id="routesBtn" type="button" aria-haspopup="dialog" aria-controls="routesDialog" title="Show or hide routes"><b class="mid" id="routeCount">—</b> routes</button>,</span>
-   <span class="outof">out of <b id="fleetCount">—</b> buses in the fleet</span>
+   <span><b class="big" id="runningCount">—</b> buses running on <button class="routes-link" id="routesBtn" type="button" aria-haspopup="dialog" aria-controls="routesDialog" title="Show or hide routes"><b class="mid" id="routeCount">—</b> routes</button>.</span>
+   <span class="outof"><b id="tripCount">—</b> total bus trips scheduled today (<span id="dayName">—</span>).</span>
   </div>
   <span class="stats-divider" aria-hidden="true"></span>
   <div class="stat-rail" title="Skyline trains running now, from the published schedule">
@@ -393,7 +393,7 @@ body.offline .live-dot { background: #d98a1f; animation: none; }
  let locating = false;
  let pendingCenter = false;
  let toastTimer = 0;
- let lastCounts = { running: -1, routes: -1, fleet: -1, trains: -1, clock: '' };
+ let lastCounts = { running: -1, routes: -1, trips: -1, day: -1, trains: -1, clock: '' };
  const hiddenRoutes = new Set();
  const selectedRoutes = new Set();
  let mainShapes = new Map();
@@ -528,7 +528,7 @@ body.offline .live-dot { background: #d98a1f; animation: none; }
    if (on) activeSvcs.add(s.id);
   }
   const trips = [];
-  const busBlocks = new Set();
+  let busTrips = 0;
   for (const raw of D.trips) {
    if (!activeSvcs.has(raw[2])) continue;
    const pat = patterns[raw[1]];
@@ -539,9 +539,9 @@ body.offline .live-dot { background: #d98a1f; animation: none; }
    const start = raw[3];
    const end = start + parseInt(times.slice((n - 1) * 2, n * 2), 36);
    trips.push({ id: raw[0], pat, route, start, end, times, block: raw[5], head: headsigns[raw[6]] || '', offs: null, rail: route.rail });
-   if (!route.rail) busBlocks.add(raw[5]);
+   if (!route.rail) busTrips++;
   }
-  return { trips, busBlocks };
+  return { trips, busTrips };
 }
 function buildPlan(nowMs) {
   const t = hstNow(nowMs);
@@ -562,7 +562,7 @@ function buildPlan(nowMs) {
    const prevDate = shiftDate(serviceDate, -1);
    if (prevDate >= FEED_START) prev = makeDayTrips(prevDate, (t.dow + 6) % 7);
   }
-  plan = { key: t.dateInt, serviceDate, today: today.trips, prev: prev ? prev.trips : [], todayBlocks: today.busBlocks, fallbackNote };
+  plan = { key: t.dateInt, serviceDate, today: today.trips, prev: prev ? prev.trips : [], busTrips: today.busTrips, fallbackNote };
 }
 function getOffs(trip) {
   if (!trip.offs) {
@@ -1561,7 +1561,6 @@ function drawUserMarker() {
   const busBlocks = new Set();
   const busRoutes = new Set();
   const railBlocks = new Set();
-  const fleetBlocks = new Set(plan.todayBlocks);
   for (const trip of plan.today) {
    if (nowMin < trip.start || nowMin >= trip.end) continue;
    const pos = tripPosition(trip, nowMin);
@@ -1582,14 +1581,14 @@ function drawUserMarker() {
     else {
      busBlocks.add(trip.block);
      busRoutes.add(trip.route.id);
-     fleetBlocks.add(trip.block);
     }
    }
   }
   activeItems = items;
   setText($('runningCount'), String(busBlocks.size), 'running');
   setText($('routeCount'), String(busRoutes.size), 'routes');
-  setText($('fleetCount'), String(fleetBlocks.size), 'fleet');
+  setText($('tripCount'), plan.busTrips.toLocaleString('en-US'), 'trips');
+  setText($('dayName'), DAY_NAMES[h.dow], 'day');
   setText($('trainCount'), String(railBlocks.size), 'trains');
   const clock = fmtHstClock(h.h, h.m);
   setText($('liveLabel'), clock + ' \u00b7 ' + (navigator.onLine === false ? 'offline' : 'online'), 'clock');
