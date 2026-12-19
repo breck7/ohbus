@@ -1024,25 +1024,55 @@ function drawUserMarker() {
   else if (state === 'selected') selectedRoutes.add(id);
  }
  function routeCode(route) {
-  return route.rail ? 'Skyline' : (route.short || route.name || route.id).trim();
+  return route.rail ? 'Skyline' : (route.label || route.short || route.name || route.id).trim();
  }
  function chipLabel(route) {
   if (route.rail) return 'Skyline';
   return /\sLINE$/i.test(route.short || '') ? route.short : 'Route ' + (route.short || route.name || route.id);
  }
- // Shareable state lives in the hash: #selected=60,A%20LINE&hidden=40,Skyline
- function urlHash() {
+ // Shareable state is a small Scroll document in the hash (like tryscroll):
+ // #showOnly%2051%2052%0Aselect%2051
+ function encodeStateDoc() {
   const selected = [];
   const hidden = [];
-  for (const r of routes.values()) {
+  const normal = [];
+  const visible = [];
+  const ordered = Array.from(routes.values()).sort((a, b) => routeCode(a).localeCompare(routeCode(b), undefined, { numeric: true, sensitivity: 'base' }));
+  for (const r of ordered) {
+   const code = routeCode(r);
    const state = routeStateOf(r.id);
-   if (state === 'selected') selected.push(encodeURIComponent(routeCode(r)));
-   else if (state === 'hidden') hidden.push(encodeURIComponent(routeCode(r)));
+   if (state === 'selected') {
+    selected.push(code);
+    visible.push(code);
+   } else if (state === 'hidden') {
+    hidden.push(code);
+   } else {
+    normal.push(code);
+    visible.push(code);
+   }
   }
-  const parts = [];
-  if (selected.length) parts.push('selected=' + selected.join(','));
-  if (hidden.length) parts.push('hidden=' + hidden.join(','));
-  return parts.length ? '#' + parts.join('&') : '';
+  if (!selected.length && !hidden.length) return '';
+  if (!visible.length) return 'hideAll';
+  if (!hidden.length && !normal.length) return 'selectAll';
+  const line = (cmd, list) => cmd + (list.length ? ' ' + list.join(' ') : '');
+  const candidates = [];
+  const standard = [];
+  if (hidden.length) standard.push(line('hide', hidden));
+  if (selected.length) standard.push(line('select', selected));
+  candidates.push(standard.join('\n'));
+  const only = [line('showOnly', visible)];
+  if (selected.length) only.push(line('select', selected));
+  candidates.push(only.join('\n'));
+  const all = ['selectAll'];
+  if (normal.length) all.push(line('normal', normal));
+  if (hidden.length) all.push(line('hide', hidden));
+  candidates.push(all.join('\n'));
+  candidates.sort((a, b) => a.length - b.length);
+  return candidates[0];
+ }
+ function urlHash() {
+  const doc = encodeStateDoc();
+  return doc ? '#' + encodeURIComponent(doc) : '';
  }
  function writeUrlState() {
   const next = location.pathname + location.search + urlHash();
@@ -1055,18 +1085,60 @@ function drawUserMarker() {
   selectedRoutes.clear();
   const raw = location.hash.replace(/^#/, '');
   if (!raw) return;
-  const params = new URLSearchParams(raw);
-  const apply = (value, state) => {
-   if (!value) return;
-   for (const part of value.split(',')) {
-    const code = part.trim().toLowerCase();
-    if (!code) continue;
-    const id = codeToRouteId.get(code);
-    if (id !== undefined) setRouteState(id, state);
+  let doc = raw;
+  try {
+   doc = decodeURIComponent(raw);
+  } catch (err) {
+   return;
+  }
+  // Old query-style links still work and are rewritten as a Scroll doc.
+  if (/^(selected|hidden)=/.test(doc)) {
+   const params = new URLSearchParams(doc);
+   const legacy = (value, state) => {
+    if (!value) return;
+    for (const part of value.split(',')) {
+     const id = codeToRouteId.get(part.trim().toLowerCase());
+     if (id !== undefined) setRouteState(id, state);
+    }
+   };
+   legacy(params.get('selected'), 'selected');
+   legacy(params.get('hidden'), 'hidden');
+   return;
+  }
+  for (const rawLine of doc.split(/\r?\n/)) {
+   const text = rawLine.trim();
+   if (!text || text.startsWith('//')) continue;
+   const atoms = text.split(/\s+/);
+   const cmd = atoms.shift().toLowerCase();
+   const ids = [];
+   for (const atom of atoms) {
+    const id = codeToRouteId.get(atom.toLowerCase());
+    if (id !== undefined && !ids.includes(id)) ids.push(id);
    }
-  };
-  apply(params.get('selected'), 'selected');
-  apply(params.get('hidden'), 'hidden');
+   if (cmd === 'showonly') {
+    const keep = new Set(ids);
+    hiddenRoutes.clear();
+    selectedRoutes.clear();
+    for (const r of routes.values()) if (!keep.has(r.id)) hiddenRoutes.add(r.id);
+   } else if (cmd === 'hideall') {
+    hiddenRoutes.clear();
+    selectedRoutes.clear();
+    for (const r of routes.values()) hiddenRoutes.add(r.id);
+   } else if (cmd === 'selectall') {
+    hiddenRoutes.clear();
+    selectedRoutes.clear();
+    for (const r of routes.values()) selectedRoutes.add(r.id);
+   } else if (cmd === 'normalall') {
+    hiddenRoutes.clear();
+    selectedRoutes.clear();
+   } else if (cmd === 'hide' || cmd === 'hidden') {
+    for (const id of ids) setRouteState(id, 'hidden');
+   } else if (cmd === 'select' || cmd === 'selected') {
+    for (const id of ids) setRouteState(id, 'selected');
+   } else if (cmd === 'normal') {
+    for (const id of ids) setRouteState(id, 'normal');
+   }
+  }
  }
  function syncUrlState() {
   applyUrlState();
@@ -1718,7 +1790,10 @@ function drawUserMarker() {
   for (const [routeId, dirs] of best) mainShapes.set(routeId, Array.from(dirs.values()).map(v => v[1]));
   if (skyRoute && skyShapeId) mainShapes.set(skyRoute.id, [skyShapeId]);
   codeToRouteId = new Map();
-  for (const route of routes.values()) codeToRouteId.set(routeCode(route).toLowerCase(), route.id);
+  for (const route of routes.values()) {
+   codeToRouteId.set(routeCode(route).toLowerCase(), route.id);
+   if (route.short) codeToRouteId.set(route.short.trim().toLowerCase(), route.id);
+  }
   buildRoutesModal();
  }
  function indexBasemap() {
