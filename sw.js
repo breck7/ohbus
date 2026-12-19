@@ -1,7 +1,7 @@
 // Ohbus service worker: network-first with a cached fallback so the map,
 // schedule, basemap, and Holo card keep working when the connection drops.
 const CACHE = 'ohbus-v1';
-const CORE = ['./', './index.html', './favicon.svg'];
+const CORE = ['./', './index.html', './favicon.svg', './breck.jpg'];
 
 self.addEventListener('install', event => {
  event.waitUntil(
