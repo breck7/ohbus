@@ -262,7 +262,7 @@ html
   <div class="stats-row">
    <div class="stat-buses">
     <span><b class="big" id="runningCount">—</b> buses running on <button class="routes-link" id="routesBtn" type="button" aria-haspopup="dialog" aria-controls="routesDialog" title="Show or hide routes"><b class="mid" id="routeCount">—</b> routes</button>.</span>
-    <span class="outof"><b id="tripCount">—</b> total bus trips scheduled today (<span id="dayName">—</span>).</span>
+    <span class="outof"><b id="tripCount">—</b> trips scheduled today (<span id="dayName">—</span>).</span>
    </div>
    <span class="stats-divider" aria-hidden="true"></span>
    <div class="stat-rail" title="Skyline trains running now, from the published schedule">
