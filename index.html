@@ -32,6 +32,10 @@ a { color: inherit; }
 #map.dragging { cursor: grabbing; }
 #topbar { position: fixed; top: 0; left: 0; right: 0; z-index: 20; display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; gap: 12px; padding: 14px 22px 0; pointer-events: none; }
 #topbar > * { pointer-events: auto; }
+.about-btn { grid-column: 1; justify-self: start; display: inline-flex; align-items: center; gap: 6px; height: 40px; margin-top: 1px; padding: 0 14px 0 10px; border-radius: 99px; border: 1px solid var(--line); background: rgba(255, 255, 252, .86); color: #264538; font: inherit; font-size: 13px; font-weight: 750; letter-spacing: .005em; cursor: pointer; box-shadow: 0 6px 18px rgba(20, 50, 40, .12); backdrop-filter: blur(8px); transition: background .18s, transform .18s; white-space: nowrap; }
+.about-btn:hover { background: #fff; transform: translateY(-1px); }
+.about-btn:active { transform: none; }
+.about-btn svg { width: 17px; height: 17px; display: block; flex: 0 0 auto; }
 .title-wrap { grid-column: 2; text-align: center; padding-top: 0; pointer-events: none; }
 h1 { margin: 0; font-size: clamp(27px, 3.3vw, 38px); line-height: 1; font-weight: 800; letter-spacing: -.045em; color: #0f1c16; }
 h1 a { text-decoration: none; pointer-events: auto; }
@@ -64,7 +68,7 @@ body.offline .live-dot { background: #d98a1f; animation: none; }
 #mapTools button.on:hover { background: #1d4ed8; }
 #mapTools button.busy svg { opacity: .45; }
 #mapTools svg { width: 16px; height: 16px; display: block; }
-#selection { position: fixed; left: 50%; bottom: 108px; transform: translateX(-50%); z-index: 18; display: flex; flex-wrap: nowrap; align-items: center; gap: 7px; max-width: calc(100vw - 24px); overflow-x: auto; padding: 2px; scrollbar-width: none; }
+#selection { position: fixed; left: 50%; bottom: 86px; transform: translateX(-50%); z-index: 18; display: flex; flex-wrap: nowrap; align-items: center; gap: 7px; max-width: calc(100vw - 24px); overflow-x: auto; padding: 2px; scrollbar-width: none; }
 #selection::-webkit-scrollbar { display: none; }
 .chip { display: inline-flex; align-items: center; flex: 0 0 auto; border-radius: 99px; background: rgba(255, 255, 252, .95); border: 1px solid rgba(24, 56, 42, .14); box-shadow: 0 6px 18px rgba(20, 50, 40, .13); overflow: hidden; backdrop-filter: blur(8px); }
 .chip-fit { display: inline-flex; align-items: center; gap: 6px; padding: 7px 4px 7px 11px; border: 0; background: transparent; font-size: 12px; font-weight: 700; color: #1c3a2e; cursor: pointer; white-space: nowrap; }
@@ -92,8 +96,6 @@ body.offline .live-dot { background: #d98a1f; animation: none; }
 .meta-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 3px 8px; font-size: 10.5px; color: #63796c; line-height: 1.35; text-align: center; }
 .meta-row .sep { opacity: .5; }
 .meta-row #feedNote { color: #965a12; font-weight: 700; }
-.meta-link { border: 0; background: none; padding: 2px 1px; margin: -2px -1px; font: inherit; font-weight: 700; color: #264538; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
-.meta-link:hover { color: #12291e; }
 #tooltip { position: fixed; z-index: 30; pointer-events: none; padding: 8px 10px; border-radius: 10px; background: rgba(15, 32, 24, .95); color: #f2f8f4; font-size: 12px; line-height: 1.3; box-shadow: 0 10px 26px rgba(5, 20, 15, .28); max-width: 250px; }
 #tooltip strong { display: block; font-size: 12.5px; font-weight: 750; }
 #tooltip span { display: block; margin-top: 2px; color: #a9c8b8; font-size: 11px; }
@@ -122,23 +124,12 @@ body.offline .live-dot { background: #d98a1f; animation: none; }
 .holo-big .holo-label { font-size: 10px; }
 .holo-big .holo-balance { font-size: 28px; }
 .holo-big .holo-num { font-size: 12px; }
-.balance-line { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0 0 2px; }
-.balance-line .balance-cap { font-size: 11px; color: #5e7568; text-transform: uppercase; letter-spacing: .1em; font-weight: 700; }
-.balance-line .balance-now { font-size: 25px; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
-.passes-note { margin: 0 0 16px; font-size: 12.5px; color: #5e7568; }
-.amounts { border: 0; padding: 0; margin: 0 0 13px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; min-width: 0; }
-.amounts legend { padding: 0; margin-bottom: 8px; font-size: 12px; font-weight: 700; color: #385647; letter-spacing: .02em; }
-.amt { position: relative; display: block; cursor: pointer; }
-.amt input { position: absolute; opacity: 0; pointer-events: none; }
-.amt span { display: flex; align-items: center; justify-content: center; padding: 11px 4px; border-radius: 12px; border: 1.5px solid #d7e2d8; background: #f7faf4; font-size: 14px; font-weight: 750; color: #244237; transition: background .15s, border-color .15s, color .15s; }
-.amt input:checked + span { background: #153d2c; border-color: #153d2c; color: #fff; }
-.amt input:focus-visible + span { outline: 3px solid #1f6f8b; outline-offset: 2px; }
-.refill-submit { width: 100%; padding: 13px 16px; border: 0; border-radius: 13px; background: #153d2c; color: #fff; font-size: 15px; font-weight: 750; cursor: pointer; box-shadow: 0 8px 20px rgba(21, 61, 44, .22); transition: background .15s, transform .15s; }
-.refill-submit:hover { background: #1e503b; transform: translateY(-1px); }
-.refill-status { min-height: 18px; margin: 10px 0 0; font-size: 12.5px; font-weight: 650; color: #1f7a52; text-align: center; }
-.dialog-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 10px; margin-top: 10px; padding-top: 12px; border-top: 1px solid rgba(24, 56, 42, .1); font-size: 11.5px; color: #62796c; }
-.dialog-foot a { color: #1b6a5a; font-weight: 700; text-underline-offset: 2px; white-space: nowrap; }
-.linkish { border: 0; background: none; padding: 0; font-size: 11.5px; font-weight: 650; color: #6b7f73; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.soon-box { margin: 0 0 12px; padding: 14px 14px 13px; border-radius: 14px; background: #f4f8f2; border: 1px solid #dbe6da; }
+.soon-badge { display: inline-block; margin-bottom: 8px; padding: 3px 8px; border-radius: 99px; background: #fbf0d9; color: #8a5a12; font-size: 10px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
+.soon-title { margin: 0 0 4px; font-size: 14px; font-weight: 750; color: #12291e; }
+.soon-copy { margin: 0; font-size: 12.5px; line-height: 1.45; color: #53695d; }
+.soon-link { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; padding: 12px 16px; border-radius: 13px; background: #153d2c; color: #fff; font-size: 14px; font-weight: 750; text-decoration: none; box-shadow: 0 8px 20px rgba(21, 61, 44, .22); transition: background .15s, transform .15s; }
+.soon-link:hover { background: #1e503b; transform: translateY(-1px); }
 .dialog-note { margin: 12px 0 0; font-size: 11px; line-height: 1.45; color: #73877b; }
 .about-card { padding-bottom: 22px; }
 .about-head { display: flex; align-items: center; gap: 14px; padding-right: 34px; margin-bottom: 12px; }
@@ -153,25 +144,36 @@ body.offline .live-dot { background: #d98a1f; animation: none; }
 .about-links a, .about-source a { color: #1b6a5a; text-decoration: underline; text-underline-offset: 2px; }
 .about-source { margin: 0; font-size: 12px; color: #62796c; }
 .routes-card { padding-bottom: 16px; }
-.routes-tools { display: flex; gap: 6px; margin: 0 0 10px; }
-.routes-filter { flex: 1 1 auto; min-width: 0; padding: 8px 10px; border: 1.5px solid #d7e2d8; border-radius: 10px; background: #f7faf4; font: inherit; font-size: 12.5px; color: #1e3a2f; }
+.routes-tools { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+.routes-filter { flex: 1 1 170px; min-width: 0; padding: 8px 10px; border: 1.5px solid #d7e2d8; border-radius: 10px; background: #f7faf4; font: inherit; font-size: 12.5px; color: #1e3a2f; }
 .routes-filter:focus { outline: 2px solid #1f6f8b; outline-offset: 1px; border-color: transparent; }
 .routes-act { flex: 0 0 auto; padding: 8px 10px; border: 1.5px solid #d7e2d8; border-radius: 10px; background: #f7faf4; font: inherit; font-size: 11.5px; font-weight: 700; color: #244237; cursor: pointer; white-space: nowrap; }
 .routes-act:hover { background: #eaf1ea; }
-.routes-list { max-height: min(48dvh, 390px); overflow-y: auto; overscroll-behavior: contain; margin: 0 -4px; padding: 0 4px; border-top: 1px solid rgba(24, 56, 42, .09); }
-.rt-row { display: flex; align-items: center; gap: 8px; padding: 7px 4px; border-bottom: 1px solid rgba(24, 56, 42, .07); cursor: pointer; font-size: 12.5px; line-height: 1.25; }
+.routes-legend { display: flex; flex-wrap: wrap; gap: 3px 12px; margin: 0 0 8px; font-size: 11px; font-weight: 650; color: #62796c; }
+.routes-legend span { display: inline-flex; align-items: center; gap: 4px; }
+.routes-legend svg { width: 12px; height: 12px; display: block; }
+.routes-list { max-height: min(43dvh, 350px); overflow-y: auto; overscroll-behavior: contain; margin: 0 -4px; padding: 0 4px; border-top: 1px solid rgba(24, 56, 42, .09); }
+.rt-row { display: flex; align-items: center; gap: 7px; padding: 6px 4px; border-bottom: 1px solid rgba(24, 56, 42, .07); font-size: 12.5px; line-height: 1.25; }
 .rt-row:hover { background: #f5f9f3; }
-.rt-row input { width: 15px; height: 15px; margin: 0; accent-color: #153d2c; flex: 0 0 auto; cursor: pointer; }
+.rt-seg { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border-radius: 9px; background: #edf2ec; flex: 0 0 auto; }
+.rt-seg-btn { width: 24px; height: 24px; padding: 0; border: 0; border-radius: 7px; background: transparent; color: #72867a; cursor: pointer; display: grid; place-items: center; }
+.rt-seg-btn:hover { background: rgba(21, 61, 44, .1); color: #244237; }
+.rt-seg-btn svg { width: 14px; height: 14px; display: block; }
+.rt-seg-btn.active[data-state="hidden"] { background: #fff; color: #b45309; box-shadow: 0 1px 3px rgba(20, 40, 30, .16); }
+.rt-seg-btn.active[data-state="normal"] { background: #153d2c; color: #fff; }
+.rt-seg-btn.active[data-state="selected"] { background: var(--c, #1d4ed8); color: #fff; }
 .rt-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--c, #2f8f57); flex: 0 0 auto; }
-.rt-short { min-width: 46px; font-weight: 750; color: #12291e; flex: 0 0 auto; white-space: nowrap; }
+.rt-short { min-width: 44px; font-weight: 750; color: #12291e; flex: 0 0 auto; white-space: nowrap; }
 .rt-long { color: #5e7568; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rt-empty { margin: 14px 4px; font-size: 12.5px; color: #62796c; text-align: center; }
 @media (max-width: 720px) {
- #topbar { grid-template-columns: 1fr auto; padding: 10px 12px 0; gap: 8px; align-items: start; }
- .title-wrap { grid-column: 1; padding-top: 2px; }
+ #topbar { grid-template-columns: auto 1fr auto; padding: 10px 12px 0; gap: 8px; align-items: start; }
+ .about-btn { width: 34px; height: 34px; padding: 0; justify-content: center; margin-top: 2px; }
+ .about-btn span { display: none; }
+ .title-wrap { grid-column: 2; padding-top: 2px; }
  h1 { font-size: 25px; text-align: center; }
  .tagline { font-size: 10.5px; margin-top: 5px; padding: 3px 8px; gap: 5px; }
- .holo-wrap { grid-column: 2; gap: 6px; }
+ .holo-wrap { grid-column: 3; gap: 6px; }
  .holo-card { width: 116px; height: 70px; padding: 7px 8px; border-radius: 10px; }
  .holo-logo { font-size: 14px; }
  .holo-chip { width: 17px; height: 12px; border-radius: 3px; }
@@ -182,10 +184,10 @@ body.offline .live-dot { background: #d98a1f; animation: none; }
  .holo-num { font-size: 8px; }
  .refill-btn { padding: 8px 9px; font-size: 12px; border-radius: 10px; gap: 4px; }
  .refill-plus { font-size: 14px; }
- #mapTools { left: 10px; top: auto; bottom: 178px; transform: none; }
+ #mapTools { left: 10px; top: auto; bottom: 162px; transform: none; }
  #mapTools button { width: 34px; height: 34px; }
  #toast { top: 84px; font-size: 12px; }
- #selection { bottom: 150px; }
+ #selection { bottom: 126px; }
  .chip-fit { font-size: 11.5px; padding: 6px 4px 6px 10px; }
  .chip-x { padding: 5px 9px 6px 5px; }
  .chips-clear { padding: 6px 10px; font-size: 11.5px; }
@@ -202,8 +204,9 @@ body.offline .live-dot { background: #d98a1f; animation: none; }
  .rail-mark svg { width: 11px; height: 11px; }
  .meta-row { font-size: 11.5px; gap: 3px 7px; }
  .dialog-card { padding: 20px 16px 15px; }
- .routes-list { max-height: 46dvh; }
- .routes-act { padding: 8px 9px; font-size: 11px; }
+ .routes-list { max-height: 40dvh; }
+ .routes-filter { flex: 1 1 100%; }
+ .routes-act { flex: 1 1 0; padding: 8px 4px; font-size: 11px; }
  .about-head { gap: 12px; padding-right: 30px; }
  .about-photo { width: 72px; height: 72px; }
  .about-lede { font-size: 14.5px; }
@@ -231,14 +234,15 @@ body.offline .live-dot { background: #d98a1f; animation: none; }
 </div>
 <canvas id="map" role="img" aria-label="Map of Oʻahu with live buses and Skyline trains"></canvas>
 <header id="topbar">
+ <button class="about-btn" id="aboutBtn" type="button" aria-haspopup="dialog" aria-controls="aboutDialog" aria-label="About Ohbus" title="About Ohbus"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 10.8v6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="7.4" r="1.4" fill="currentColor"/></svg><span>About</span></button>
  <div class="title-wrap">
   <h1><a href="./">Ohbus</a></h1>
-  <p class="tagline" title="Positions follow the published TheBus and Skyline schedule at Honolulu time. Everything is embedded, so Ohbus works offline."><span class="live-dot" aria-hidden="true"></span><span id="liveLabel">Live schedule · Oʻahu</span></p>
+  <p class="tagline" title="I wanted a better TheBus website that is a single file, open source, works offline, and (ventually) where reloading Holo card actually works."><span class="live-dot" aria-hidden="true"></span><span id="liveLabel">— HST · online</span></p>
  </div>
  <div class="holo-wrap">
   <div class="holo-card" id="holoCard" role="group" aria-label="Holo card balance">
    <div class="holo-top"><span class="holo-logo">holo</span><span class="holo-chip" aria-hidden="true"></span></div>
-   <div class="holo-bottom"><div><span class="holo-label">Balance</span><div class="holo-balance" id="holoBalance">$25.50</div></div><div class="holo-num">···· 4821</div></div>
+   <div class="holo-bottom"><div><span class="holo-label">Balance</span><div class="holo-balance" id="holoBalance">$3.00</div></div><div class="holo-num">···· 4821</div></div>
   </div>
   <button class="refill-btn" id="refillBtn" type="button" aria-haspopup="dialog" aria-controls="refillDialog"><span class="refill-plus" aria-hidden="true">+</span> Refill</button>
  </div>
@@ -264,38 +268,24 @@ body.offline .live-dot { background: #d98a1f; animation: none; }
    <span><b id="trainCount">—</b> Skyline trains <span class="muted">· <span id="stationCount">13</span> stations</span></span>
   </div>
  </div>
- <div class="meta-row">
-  <span id="clockLabel">— HST</span>
-  <span class="sep" id="feedNoteSep" hidden>·</span>
-  <span id="feedNote" hidden></span>
-  <span class="sep">·</span>
-  <button class="meta-link" id="aboutBtn" type="button" aria-haspopup="dialog" aria-controls="aboutDialog">About</button>
- </div>
+ <div class="meta-row" id="feedRow" hidden><span id="feedNote"></span></div>
 </footer>
 <dialog id="refillDialog" aria-labelledby="refillTitle">
  <div class="dialog-card">
   <button class="dialog-close" id="refillClose" type="button" aria-label="Close refill dialog">×</button>
   <h2 id="refillTitle">Refill your Holo card</h2>
-  <p class="dialog-sub">Card ending in 4821 · saved on this device</p>
+  <p class="dialog-sub">Card ending in 4821 · preview balance</p>
   <div class="holo-card holo-big" aria-hidden="true">
    <div class="holo-top"><span class="holo-logo">holo</span><span class="holo-chip"></span></div>
-   <div class="holo-bottom"><div><span class="holo-label">Balance</span><div class="holo-balance" id="dialogBalance">$25.50</div></div><div class="holo-num">···· 4821</div></div>
+   <div class="holo-bottom"><div><span class="holo-label">Balance</span><div class="holo-balance">$3.00</div></div><div class="holo-num">···· 4821</div></div>
   </div>
-  <p class="passes-note" id="holoPasses">About 8 two-hour passes left at $3.00 each.</p>
-  <fieldset class="amounts">
-   <legend>Add to balance</legend>
-   <label class="amt"><input type="radio" name="refillAmount" value="1000"><span>$10</span></label>
-   <label class="amt"><input type="radio" name="refillAmount" value="2000" checked><span>$20</span></label>
-   <label class="amt"><input type="radio" name="refillAmount" value="5000"><span>$50</span></label>
-   <label class="amt"><input type="radio" name="refillAmount" value="10000"><span>$100</span></label>
-  </fieldset>
-  <button class="refill-submit" id="refillSubmit" type="button">Add $20.00</button>
-  <p class="refill-status" id="refillStatus" role="status" aria-live="polite"></p>
-  <div class="dialog-foot">
-   <button class="linkish" id="holoReset" type="button">Reset card</button>
-   <a href="https://www.holocard.net/manage-card/" target="_blank" rel="noopener noreferrer">Load your real card at holocard.net ↗</a>
+  <div class="soon-box">
+   <span class="soon-badge">Coming soon</span>
+   <p class="soon-title">In-app refills are on the way.</p>
+   <p class="soon-copy">For now, load your card at holocard.net or at any HOLO retailer.</p>
   </div>
-  <p class="dialog-note">This Holo card is a balance tracker saved in your browser. It works offline and is not connected to your real HOLO account. Adult HOLO fares: $3.00 two-hour pass, $7.50 day cap.</p>
+  <a class="soon-link" href="https://www.holocard.net/manage-card/" target="_blank" rel="noopener noreferrer">Load your card at holocard.net ↗</a>
+  <p class="dialog-note">This Holo card is a preview and is not connected to your real HOLO account. Adult HOLO fares: $3.00 two-hour pass, $7.50 day cap.</p>
  </div>
 </dialog>
 <dialog id="aboutDialog" aria-labelledby="aboutTitle">
@@ -308,7 +298,7 @@ body.offline .live-dot { background: #d98a1f; animation: none; }
     <p class="about-lede">Every bus and Skyline train on Oʻahu, right now.</p>
    </div>
   </div>
-  <p class="about-copy">Positions follow the published TheBus and Skyline schedule at Honolulu time, so Ohbus works even offline. Click any bus to show its route; your Holo card balance stays in this browser.</p>
+  <p class="about-copy">Positions follow the published TheBus and Skyline schedule at Honolulu time, so Ohbus works even offline. Click any bus to show its route; the Holo card at the top right is a preview.</p>
   <p class="about-copy">Map © OpenStreetMap contributors · Schedule: TheBus + Skyline GTFS</p>
   <div class="about-credit">
    <p class="about-by">Created by Breck Yunits</p>
@@ -321,11 +311,17 @@ body.offline .live-dot { background: #d98a1f; animation: none; }
  <div class="dialog-card routes-card">
   <button class="dialog-close" id="routesClose" type="button" aria-label="Close routes dialog">×</button>
   <h2 id="routesTitle">Routes</h2>
-  <p class="dialog-sub" id="routesSub">Check routes to show them on the map.</p>
+  <p class="dialog-sub" id="routesSub">All routes start normal. Choose hidden, normal, or selected.</p>
   <div class="routes-tools">
    <input class="routes-filter" id="routeFilter" type="search" placeholder="Filter routes…" aria-label="Filter routes" autocomplete="off" spellcheck="false">
-   <button class="routes-act" id="routesShowAll" type="button">Show all</button>
    <button class="routes-act" id="routesHideAll" type="button">Hide all</button>
+   <button class="routes-act" id="routesNormalAll" type="button">Normal all</button>
+   <button class="routes-act" id="routesSelectAll" type="button">Select all</button>
+  </div>
+  <div class="routes-legend" aria-hidden="true">
+   <span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.4" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M6.8 17.2 17.2 6.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Hidden</span>
+   <span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" fill="currentColor"/></svg>Normal · buses</span>
+   <span><svg viewBox="0 0 24 24"><path d="M4.5 17c4-9.5 7.5 3.5 15-9.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="4.5" cy="17" r="2.3" fill="currentColor"/><circle cx="19.5" cy="7.5" r="2.3" fill="currentColor"/></svg>Selected · route line</span>
   </div>
   <div class="routes-list" id="routesList" role="group" aria-label="All routes"></div>
  </div>
@@ -349,11 +345,7 @@ body.offline .live-dot { background: #d98a1f; animation: none; }
  const PALETTE = ['#d9482b', '#b45309', '#7c3aed', '#0f766e', '#be123c', '#1d4ed8', '#a21caf', '#4d7c0f', '#c2410c', '#0369a1', '#9d174d', '#15803d', '#6d28d9', '#b91c1c', '#0e7490', '#854d0e'];
  const ISLAND = { west: -158.2806, east: -157.6486, south: 21.2548, north: 21.7120 };
  const FONT = 'Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif';
- const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
  const DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
- const HOLO_KEY = 'ohbus.holo.v1';
- const FARE_CENTS = 300;
- const DEFAULT_BALANCE = 2550;
  // ---------- dom ----------
  const canvas = $('map');
  const ctx = canvas.getContext('2d');
@@ -402,17 +394,16 @@ body.offline .live-dot { background: #d98a1f; animation: none; }
  let pendingCenter = false;
  let toastTimer = 0;
  let lastCounts = { running: -1, routes: -1, fleet: -1, trains: -1, clock: '' };
- const selection = new Map();
- const shownRoutes = new Set();
+ const hiddenRoutes = new Set();
+ const selectedRoutes = new Set();
  let mainShapes = new Map();
- let routeInputs = new Map();
  let routeRows = [];
  let routesTotal = 0;
  // ---------- projection ----------
  const project = (lat, lon) => [W / 2 + (lon - cam.cx) * REF_COS * cam.scale, H / 2 - (lat - cam.cy) * cam.scale];
  function layoutPads() {
   const mobile = W < 700;
-  return { top: mobile ? 112 : 138, bottom: mobile ? 146 : 108, side: mobile ? 14 : 56 };
+  return { top: mobile ? 112 : 138, bottom: mobile ? 126 : 88, side: mobile ? 14 : 56 };
  }
  function calcFit() {
   const p = layoutPads();
@@ -790,9 +781,11 @@ function getOffs(trip) {
    ctx.fillStyle = pl[3] === 1 ? 'rgba(45,69,58,.86)' : 'rgba(60,83,72,.74)';
    ctx.fillText(name, p[0], p[1]);
   }
-  // Skyline track (always visible)
+  // Skyline track (always visible unless its route is hidden)
+  const skyState = skyRoute ? routeStateOf(skyRoute.id) : 'normal';
+  const skyHidden = skyState === 'hidden';
   const skyW = 3.3 * clamp(Math.sqrt(zoomRel), 0.9, 2.4);
-  if (skyShape) {
+  if (skyShape && !skyHidden) {
    ctx.beginPath();
    tracePath(skyShape.pts);
    ctx.lineCap = 'round';
@@ -804,17 +797,12 @@ function getOffs(trip) {
    ctx.lineWidth = skyW;
    ctx.stroke();
   }
-  // shown routes (from clicked buses and the Routes modal)
+  // selected routes (and clicked buses)
   const routeShapes = new Map();
-  let railSelected = false;
-  for (const sel of selection.values()) {
-   if (sel.rail) railSelected = true;
-   if (!routeShapes.has(sel.shapeId)) routeShapes.set(sel.shapeId, sel.color);
-  }
-  for (const routeId of shownRoutes) {
+  const railSelected = !!(skyRoute && routeStateOf(skyRoute.id) === 'selected');
+  for (const routeId of selectedRoutes) {
    const route = routes.get(routeId);
    if (!route) continue;
-   if (route.rail) railSelected = true;
    const color = route.rail ? RAIL_SEL : route.selColor;
    for (const sid of mainShapes.get(routeId) || []) {
     if (!routeShapes.has(sid)) routeShapes.set(sid, color);
@@ -856,7 +844,7 @@ function getOffs(trip) {
   stationHits = [];
   const stationPts = [];
   const showStationLabels = zoomRel > 2.1 || railSelected;
-  for (const st of stations) {
+  if (!skyHidden) for (const st of stations) {
    const p = project(st.lat, st.lon);
    if (p[0] < -30 || p[0] > W + 30 || p[1] < -30 || p[1] > H + 30) continue;
    const sr = showStationLabels ? 5.2 : 4.3;
@@ -871,13 +859,16 @@ function getOffs(trip) {
   const trainPlain = [];
   const trainChosen = [];
   for (const item of activeItems) {
+   const routeState = routeStateOf(item.trip.route.id);
+   if (routeState === 'hidden') continue;
    const p = project(item.lat, item.lon);
    if (p[0] < -28 || p[0] > W + 28 || p[1] < -28 || p[1] > H + 28) continue;
-   const sel = selection.get(item.trip.id) || null;
-   const r = baseR + (item.trip.rail ? 1.3 : 0) + (sel ? 0.8 : 0);
+   const chosen = routeState === 'selected';
+   const sel = chosen ? { color: item.trip.rail ? RAIL_SEL : item.trip.route.selColor } : null;
+   const r = baseR + (item.trip.rail ? 1.3 : 0) + (chosen ? 0.8 : 0);
    const m = { item, x: p[0], y: p[1], r, sel };
-   if (item.trip.rail) (sel ? trainChosen : trainPlain).push(m);
-   else (sel ? busChosen : busPlain).push(m);
+   if (item.trip.rail) (chosen ? trainChosen : trainPlain).push(m);
+   else (chosen ? busChosen : busPlain).push(m);
   }
   for (const m of busPlain) drawMarker(m);
   for (const m of busChosen) drawMarker(m);
@@ -1018,54 +1009,46 @@ function drawUserMarker() {
   canvas.style.cursor = '';
   hideTooltip();
  }
- // ---------- selection ----------
+ // ---------- route states ----------
+ // Every route is hidden, normal (buses only), or selected (buses + route line).
+ function routeStateOf(id) {
+  if (hiddenRoutes.has(id)) return 'hidden';
+  if (selectedRoutes.has(id)) return 'selected';
+  return 'normal';
+ }
+ function setRouteState(id, state) {
+  hiddenRoutes.delete(id);
+  selectedRoutes.delete(id);
+  if (state === 'hidden') hiddenRoutes.add(id);
+  else if (state === 'selected') selectedRoutes.add(id);
+ }
  function chipLabel(route) {
   if (route.rail) return 'Skyline';
   return /\sLINE$/i.test(route.short || '') ? route.short : 'Route ' + (route.short || route.name || route.id);
  }
- function toggleBus(trip) {
-  if (selection.has(trip.id)) {
-   selection.delete(trip.id);
-  } else {
-   const route = trip.route;
-   selection.set(trip.id, {
-    rail: trip.rail,
-    routeId: route.id,
-    shapeId: trip.pat.shapeId,
-    color: trip.rail ? RAIL_SEL : route.selColor,
-    label: chipLabel(route),
-   });
-  }
-  syncRouteChecks();
+ function afterRouteChange() {
+  syncRouteRows();
   updateRoutesSummary();
   renderChips();
   draw();
+ }
+ function toggleBus(trip) {
+  const id = trip.route.id;
+  setRouteState(id, routeStateOf(id) === 'selected' ? 'normal' : 'selected');
+  afterRouteChange();
  }
  function toggleRailFromStation() {
   if (!skyRoute) return;
-  let had = false;
-  for (const [k, s] of selection) {
-   if (s.routeId === skyRoute.id) {
-    selection.delete(k);
-    had = true;
-   }
-  }
-  if (!had) {
-   selection.set('rail:' + skyRoute.id, { rail: true, routeId: skyRoute.id, shapeId: skyShapeId, color: RAIL_SEL, label: 'Skyline' });
-  }
-  syncRouteChecks();
-  updateRoutesSummary();
-  renderChips();
-  draw();
+  const id = skyRoute.id;
+  const state = routeStateOf(id);
+  if (state === 'hidden') return;
+  setRouteState(id, state === 'selected' ? 'normal' : 'selected');
+  afterRouteChange();
  }
  function clearSelection() {
-  if (!selection.size && !shownRoutes.size) return;
-  selection.clear();
-  shownRoutes.clear();
-  syncRouteChecks();
-  updateRoutesSummary();
-  renderChips();
-  draw();
+  if (!selectedRoutes.size) return;
+  selectedRoutes.clear();
+  afterRouteChange();
  }
  function fitShapes(shapeIds) {
   let minLat = Infinity;
@@ -1086,30 +1069,30 @@ function drawUserMarker() {
   fitBounds(minLat, maxLat, minLon, maxLon);
  }
  // ---------- routes modal ----------
- function routeShown(id) {
-  if (shownRoutes.has(id)) return true;
-  for (const s of selection.values()) if (s.routeId === id) return true;
-  return false;
- }
- function setRouteShown(id, on) {
-  if (on) {
-   shownRoutes.add(id);
-   return;
+ function syncRouteRows() {
+  for (const row of routeRows) {
+   const state = routeStateOf(row.id);
+   for (const key of ['hidden', 'normal', 'selected']) {
+    const btn = row.buttons[key];
+    const on = key === state;
+    btn.classList.toggle('active', on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+   }
   }
-  shownRoutes.delete(id);
-  for (const [k, s] of selection) {
-   if (s.routeId === id) selection.delete(k);
-  }
- }
- function syncRouteChecks() {
-  for (const [id, cb] of routeInputs) cb.checked = routeShown(id);
  }
  function updateRoutesSummary() {
   const sub = $('routesSub');
   if (!sub || !routesTotal) return;
-  let shown = 0;
-  for (const r of routes.values()) if (routeShown(r.id)) shown++;
-  sub.textContent = shown + ' of ' + routesTotal + ' routes shown on the map.';
+  let hidden = 0;
+  let selected = 0;
+  let normal = 0;
+  for (const r of routes.values()) {
+   const state = routeStateOf(r.id);
+   if (state === 'hidden') hidden++;
+   else if (state === 'selected') selected++;
+   else normal++;
+  }
+  sub.textContent = normal + ' normal \u00b7 ' + selected + ' selected \u00b7 ' + hidden + ' hidden';
  }
  function applyRouteFilter() {
   const q = $('routeFilter').value.trim().toLowerCase();
@@ -1122,41 +1105,58 @@ function drawUserMarker() {
   const empty = $('routesEmpty');
   if (empty) empty.hidden = visible > 0;
  }
+ const SEG_ICONS = {
+  hidden: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.4" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M6.8 17.2 17.2 6.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
+  normal: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6" fill="currentColor"/></svg>',
+  selected: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 17c4-9.5 7.5 3.5 15-9.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="4.5" cy="17" r="2.3" fill="currentColor"/><circle cx="19.5" cy="7.5" r="2.3" fill="currentColor"/></svg>',
+ };
  function buildRoutesModal() {
   const list = $('routesList');
   list.textContent = '';
-  routeInputs = new Map();
   routeRows = [];
   const all = Array.from(routes.values());
   const ordered = all.filter(r => r.rail).concat(all.filter(r => !r.rail));
   routesTotal = ordered.length;
   for (const route of ordered) {
-   const row = document.createElement('label');
+   const row = document.createElement('div');
    row.className = 'rt-row';
-   const cb = document.createElement('input');
-   cb.type = 'checkbox';
-   cb.setAttribute('data-route', route.id);
+   const color = route.rail ? RAIL_SEL : route.selColor;
+   row.style.setProperty('--c', color);
+   const label = route.rail ? 'Skyline' : (route.short || route.name || route.id);
+   const seg = document.createElement('div');
+   seg.className = 'rt-seg';
+   seg.setAttribute('role', 'group');
+   seg.setAttribute('aria-label', label + ' state');
+   const buttons = {};
+   for (const key of ['hidden', 'normal', 'selected']) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'rt-seg-btn';
+    btn.setAttribute('data-state', key);
+    const stateName = key.charAt(0).toUpperCase() + key.slice(1);
+    btn.title = stateName;
+    btn.setAttribute('aria-label', stateName + ': ' + label);
+    btn.setAttribute('aria-pressed', 'false');
+    btn.innerHTML = SEG_ICONS[key];
+    btn.addEventListener('click', () => {
+     setRouteState(route.id, key);
+     afterRouteChange();
+    });
+    seg.append(btn);
+    buttons[key] = btn;
+   }
    const dot = document.createElement('span');
    dot.className = 'rt-dot';
-   dot.style.setProperty('--c', route.rail ? RAIL_SEL : route.selColor);
    dot.setAttribute('aria-hidden', 'true');
    const shortEl = document.createElement('span');
    shortEl.className = 'rt-short';
-   shortEl.textContent = route.rail ? 'Skyline' : (route.short || route.name || route.id);
+   shortEl.textContent = label;
    const longEl = document.createElement('span');
    longEl.className = 'rt-long';
    longEl.textContent = route.rail ? ('Rail \u00b7 ' + stations.length + ' stations') : (route.name || '');
-   row.append(cb, dot, shortEl, longEl);
-   cb.addEventListener('change', () => {
-    setRouteShown(route.id, cb.checked);
-    syncRouteChecks();
-    updateRoutesSummary();
-    renderChips();
-    draw();
-   });
+   row.append(seg, dot, shortEl, longEl);
    list.append(row);
-   routeInputs.set(route.id, cb);
-   routeRows.push({ id: route.id, el: row, input: cb, text: ((route.short || '') + ' ' + (route.name || '') + ' ' + (route.rail ? 'skyline rail' : '')).toLowerCase() });
+   routeRows.push({ id: route.id, el: row, buttons, text: ((route.short || '') + ' ' + (route.name || '') + ' ' + (route.rail ? 'skyline rail' : '')).toLowerCase() });
   }
   const empty = document.createElement('p');
   empty.className = 'rt-empty';
@@ -1164,36 +1164,26 @@ function drawUserMarker() {
   empty.hidden = true;
   empty.textContent = 'No routes match that filter.';
   list.append(empty);
- }
- function applyAllRoutes(on) {
-  for (const row of routeRows) {
-   if (!row.el.hidden) setRouteShown(row.id, on);
-  }
-  syncRouteChecks();
+  syncRouteRows();
   updateRoutesSummary();
-  renderChips();
-  draw();
+ }
+ function applyAllRoutes(state) {
+  for (const row of routeRows) {
+   if (!row.el.hidden) setRouteState(row.id, state);
+  }
+  afterRouteChange();
  }
  function renderChips() {
   const groups = new Map();
-  for (const sel of selection.values()) {
-   let g = groups.get(sel.routeId);
-   if (!g) {
-    g = { routeId: sel.routeId, color: sel.color, label: sel.label, count: 0, shapes: new Set() };
-    groups.set(sel.routeId, g);
-   }
-   g.count++;
-   g.shapes.add(sel.shapeId);
-  }
-  for (const routeId of shownRoutes) {
+  for (const routeId of selectedRoutes) {
    const route = routes.get(routeId);
    if (!route) continue;
-   let g = groups.get(routeId);
-   if (!g) {
-    g = { routeId, color: route.rail ? RAIL_SEL : route.selColor, label: chipLabel(route), count: 0, shapes: new Set() };
-    groups.set(routeId, g);
-   }
-   for (const sid of mainShapes.get(routeId) || []) g.shapes.add(sid);
+   groups.set(routeId, {
+    routeId,
+    color: route.rail ? RAIL_SEL : route.selColor,
+    label: chipLabel(route),
+    shapes: new Set(mainShapes.get(routeId) || []),
+   });
   }
   chipsEl.textContent = '';
   if (!groups.size) {
@@ -1212,19 +1202,17 @@ function drawUserMarker() {
    const dot = document.createElement('i');
    dot.className = 'chip-dot';
    dot.setAttribute('aria-hidden', 'true');
-   fit.append(dot, document.createTextNode(g.label + (g.count > 1 ? ' \u00d7' + g.count : '')));
+   fit.append(dot, document.createTextNode(g.label));
    fit.addEventListener('click', () => fitShapes(g.shapes));
    const x = document.createElement('button');
    x.type = 'button';
    x.className = 'chip-x';
-   x.setAttribute('aria-label', 'Hide ' + g.label + ' route');
+   x.setAttribute('aria-label', 'Unselect ' + g.label + ' route');
+   x.title = 'Back to normal';
    x.textContent = '\u00d7';
    x.addEventListener('click', () => {
-    setRouteShown(g.routeId, false);
-    syncRouteChecks();
-    updateRoutesSummary();
-    renderChips();
-    draw();
+    setRouteState(g.routeId, 'normal');
+    afterRouteChange();
    });
    chip.append(fit, x);
    chipsEl.append(chip);
@@ -1251,7 +1239,7 @@ function drawUserMarker() {
    updateHover(x, y);
    return;
   }
-  if (selection.size || shownRoutes.size) {
+  if (selectedRoutes.size) {
    clearSelection();
    hideTooltip();
   }
@@ -1398,7 +1386,7 @@ function drawUserMarker() {
    resetView();
    e.preventDefault();
   } else if (e.key === 'Escape') {
-   if (selection.size || shownRoutes.size) {
+   if (selectedRoutes.size) {
     clearSelection();
     hideTooltip();
     e.preventDefault();
@@ -1483,50 +1471,22 @@ function drawUserMarker() {
   setText($('fleetCount'), String(fleetBlocks.size), 'fleet');
   setText($('trainCount'), String(railBlocks.size), 'trains');
   const clock = fmtHstClock(h.h, h.m);
-  setText($('clockLabel'), clock + ' \u00b7 ' + (navigator.onLine === false ? 'offline' : 'online'), 'clock');
-  const note = $('feedNote');
+  setText($('liveLabel'), clock + ' \u00b7 ' + (navigator.onLine === false ? 'offline' : 'online'), 'clock');
+  const feedRow = $('feedRow');
   if (plan.fallbackNote) {
-   note.textContent = plan.fallbackNote;
-   note.hidden = false;
-   $('feedNoteSep').hidden = false;
+   $('feedNote').textContent = plan.fallbackNote;
+   feedRow.hidden = false;
   } else {
-   note.hidden = true;
-   $('feedNoteSep').hidden = true;
+   feedRow.hidden = true;
   }
   canvas.setAttribute('aria-label', 'Map of O\u02bbahu with ' + busBlocks.size + ' buses on ' + busRoutes.size + ' routes and ' + railBlocks.size + ' Skyline trains right now. Click a bus to show its route.');
   draw();
   clearTimeout(tickTimer);
   tickTimer = setTimeout(tick, 1000 - (Date.now() % 1000) + 20);
  }
- // ---------- Holo card ----------
- let holo = loadHolo();
- function loadHolo() {
-  try {
-   const v = JSON.parse(localStorage.getItem(HOLO_KEY) || 'null');
-   if (v && Number.isFinite(v.balance)) return { balance: Math.max(0, Math.round(v.balance)) };
-  } catch (err) {}
-  return { balance: DEFAULT_BALANCE };
- }
- function saveHolo() {
-  try { localStorage.setItem(HOLO_KEY, JSON.stringify({ balance: holo.balance })); } catch (err) {}
- }
- function renderHolo() {
-  const txt = money.format(holo.balance / 100);
-  $('holoBalance').textContent = txt;
-  $('dialogBalance').textContent = txt;
-  const passes = Math.floor(holo.balance / FARE_CENTS);
-  $('holoPasses').textContent = passes > 0
-   ? 'About ' + passes + ' two-hour pass' + (passes === 1 ? '' : 'es') + ' left at $3.00 each.'
-   : 'Not enough for a $3.00 two-hour pass yet.';
- }
- function selectedAmount() {
-  const el = document.querySelector('input[name="refillAmount"]:checked');
-  return el ? Number(el.value) : 2000;
- }
- function updateRefillButton() {
-  $('refillSubmit').textContent = 'Add ' + money.format(selectedAmount() / 100);
- }
+ // ---------- modals ----------
  function openModal(dlg) {
+  hideTooltip();
   if (typeof dlg.showModal === 'function') dlg.showModal();
   else dlg.setAttribute('open', '');
  }
@@ -1539,37 +1499,19 @@ function drawUserMarker() {
  wireModal(dialog, $('refillClose'));
  wireModal(aboutDialog, $('aboutClose'));
  wireModal(routesDialog, $('routesClose'));
- $('refillBtn').addEventListener('click', () => {
-  $('refillStatus').textContent = '';
-  renderHolo();
-  updateRefillButton();
-  openModal(dialog);
- });
+ $('refillBtn').addEventListener('click', () => openModal(dialog));
  $('aboutBtn').addEventListener('click', () => openModal(aboutDialog));
  $('routesBtn').addEventListener('click', () => {
   $('routeFilter').value = '';
   applyRouteFilter();
-  syncRouteChecks();
+  syncRouteRows();
   updateRoutesSummary();
   openModal(routesDialog);
  });
  $('routeFilter').addEventListener('input', applyRouteFilter);
- $('routesShowAll').addEventListener('click', () => applyAllRoutes(true));
- $('routesHideAll').addEventListener('click', () => applyAllRoutes(false));
- document.querySelectorAll('input[name="refillAmount"]').forEach(el => el.addEventListener('change', updateRefillButton));
- $('refillSubmit').addEventListener('click', () => {
-  const amt = selectedAmount();
-  holo.balance += amt;
-  saveHolo();
-  renderHolo();
-  $('refillStatus').textContent = 'Added ' + money.format(amt / 100) + ' \u2014 new balance ' + money.format(holo.balance / 100) + '.';
- });
- $('holoReset').addEventListener('click', () => {
-  holo.balance = DEFAULT_BALANCE;
-  saveHolo();
-  renderHolo();
-  $('refillStatus').textContent = 'Card reset to ' + money.format(DEFAULT_BALANCE / 100) + '.';
- });
+ $('routesHideAll').addEventListener('click', () => applyAllRoutes('hidden'));
+ $('routesNormalAll').addEventListener('click', () => applyAllRoutes('normal'));
+ $('routesSelectAll').addEventListener('click', () => applyAllRoutes('selected'));
  // ---------- my location ----------
  function showToast(message) {
   const t = $('toast');
@@ -1649,7 +1591,6 @@ function drawUserMarker() {
  // ---------- online label ----------
  function updateOnline() {
   const online = navigator.onLine !== false;
-  $('liveLabel').textContent = online ? 'Live schedule \u00b7 O\u02bbahu' : 'Offline \u00b7 schedule keeps running';
   document.body.classList.toggle('offline', !online);
   lastCounts.clock = '';
  }
@@ -1735,8 +1676,6 @@ function drawUserMarker() {
  async function boot() {
   onResize();
   updateOnline();
-  renderHolo();
-  updateRefillButton();
   try {
    indexBasemap();
    const text = await gunzipBase64($('thebus-data').textContent.trim());
