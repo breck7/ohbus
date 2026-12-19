@@ -289,7 +289,7 @@ A('<text x="14" y="86" font-size="23" font-weight="800" fill="#fff">$25.50</text
 A('<text x="182" y="86" font-size="11" font-weight="600" text-anchor="end" fill="#d7f1f3">···· 4821</text>')
 A('</g>')
 A('<text x="286" y="530" font-size="21" font-weight="700" fill="#173a2b">Knowbooks.com</text>')
-A('<text x="286" y="560" font-size="18" font-weight="600" fill="#42604f">knowbooks.com/s/ohbus</text>')
+A('<text x="286" y="560" font-size="18" font-weight="600" fill="#42604f">breck7.github.io/ohbus</text>')
 A('<text x="286" y="586" font-size="15" font-weight="600" fill="#5b7868">Routes, stations, fares &amp; your Holo card.</text>')
 A('</g>')
 A('</svg>')
