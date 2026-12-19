@@ -404,6 +404,7 @@ script
   let mainShapes = new Map();
   let routeRows = [];
   let routesTotal = 0;
+  let codeToRouteId = new Map();
   // ---------- projection ----------
   const project = (lat, lon) => [W / 2 + (lon - cam.cx) * REF_COS * cam.scale, H / 2 - (lat - cam.cy) * cam.scale];
   function layoutPads() {
@@ -1027,14 +1028,63 @@ script
    if (state === 'hidden') hiddenRoutes.add(id);
    else if (state === 'selected') selectedRoutes.add(id);
   }
+  function routeCode(route) {
+   return route.rail ? 'Skyline' : (route.short || route.name || route.id).trim();
+  }
   function chipLabel(route) {
    if (route.rail) return 'Skyline';
    return /\sLINE$/i.test(route.short || '') ? route.short : 'Route ' + (route.short || route.name || route.id);
+  }
+  // Shareable state lives in the hash: #selected=60,A%20LINE&hidden=40,Skyline
+  function urlHash() {
+   const selected = [];
+   const hidden = [];
+   for (const r of routes.values()) {
+    const state = routeStateOf(r.id);
+    if (state === 'selected') selected.push(encodeURIComponent(routeCode(r)));
+    else if (state === 'hidden') hidden.push(encodeURIComponent(routeCode(r)));
+   }
+   const parts = [];
+   if (selected.length) parts.push('selected=' + selected.join(','));
+   if (hidden.length) parts.push('hidden=' + hidden.join(','));
+   return parts.length ? '#' + parts.join('&') : '';
+  }
+  function writeUrlState() {
+   const next = location.pathname + location.search + urlHash();
+   try {
+    history.replaceState(null, '', next);
+   } catch (err) {}
+  }
+  function applyUrlState() {
+   hiddenRoutes.clear();
+   selectedRoutes.clear();
+   const raw = location.hash.replace(/^#/, '');
+   if (!raw) return;
+   const params = new URLSearchParams(raw);
+   const apply = (value, state) => {
+    if (!value) return;
+    for (const part of value.split(',')) {
+     const code = part.trim().toLowerCase();
+     if (!code) continue;
+     const id = codeToRouteId.get(code);
+     if (id !== undefined) setRouteState(id, state);
+    }
+   };
+   apply(params.get('selected'), 'selected');
+   apply(params.get('hidden'), 'hidden');
+  }
+  function syncUrlState() {
+   applyUrlState();
+   syncRouteRows();
+   updateRoutesSummary();
+   renderChips();
+   if (location.hash !== urlHash()) writeUrlState();
   }
   function afterRouteChange() {
    syncRouteRows();
    updateRoutesSummary();
    renderChips();
+   writeUrlState();
    draw();
   }
   function toggleBus(trip) {
@@ -1180,14 +1230,13 @@ script
   }
   function renderChips() {
    const groups = new Map();
-   for (const routeId of selectedRoutes) {
-    const route = routes.get(routeId);
-    if (!route) continue;
-    groups.set(routeId, {
-     routeId,
+   for (const route of routes.values()) {
+    if (!selectedRoutes.has(route.id)) continue;
+    groups.set(route.id, {
+     routeId: route.id,
      color: route.rail ? RAIL_SEL : route.selColor,
      label: chipLabel(route),
-     shapes: new Set(mainShapes.get(routeId) || []),
+     shapes: new Set(mainShapes.get(route.id) || []),
     });
    }
    chipsEl.textContent = '';
@@ -1517,6 +1566,11 @@ script
   $('routesHideAll').addEventListener('click', () => applyAllRoutes('hidden'));
   $('routesNormalAll').addEventListener('click', () => applyAllRoutes('normal'));
   $('routesSelectAll').addEventListener('click', () => applyAllRoutes('selected'));
+  window.addEventListener('hashchange', () => {
+   if (!ready) return;
+   syncUrlState();
+   draw();
+  });
   // ---------- my location ----------
   function showToast(message) {
    const t = $('toast');
@@ -1668,6 +1722,8 @@ script
    mainShapes = new Map();
    for (const [routeId, dirs] of best) mainShapes.set(routeId, Array.from(dirs.values()).map(v => v[1]));
    if (skyRoute && skyShapeId) mainShapes.set(skyRoute.id, [skyShapeId]);
+   codeToRouteId = new Map();
+   for (const route of routes.values()) codeToRouteId.set(routeCode(route).toLowerCase(), route.id);
    buildRoutesModal();
   }
   function indexBasemap() {
@@ -1687,6 +1743,7 @@ script
     D = JSON.parse(text);
     indexSchedule();
     $('stationCount').textContent = String(stations.length);
+    syncUrlState();
     ready = true;
     onResize();
     tick();
