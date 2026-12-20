@@ -44,12 +44,12 @@ css
  .title-wrap { grid-column: 2; text-align: center; padding-top: 0; pointer-events: none; }
  h1 { margin: 0; font-size: clamp(27px, 3.3vw, 38px); line-height: 1; font-weight: 800; letter-spacing: -.045em; color: #0f1c16; }
  h1 a { text-decoration: none; pointer-events: auto; }
- .tagline { position: relative; overflow: hidden; margin: 7px 0 0; min-width: clamp(120px, 28vw, 248px); font-size: 12px; font-weight: 650; letter-spacing: .005em; color: #335044; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 5px 12px; border-radius: 99px; background-color: rgba(255, 255, 252, .26); background-image: linear-gradient(90deg, rgba(38,46,52,.18) 0%, rgba(46,54,60,.16) 22.19%, rgba(70,78,84,.12) 25.18%, rgba(255,255,255,.30) 27.4%, rgba(255,255,255,.44) 29.07%, rgba(255,255,255,.50) 30.18%, rgba(255,255,255,.42) 32.12%, rgba(255,255,255,.32) 35.18%, rgba(255,255,255,.25) 39.55%, rgba(255,255,255,.25) 64.56%, rgba(255,255,255,.32) 68.93%, rgba(255,255,255,.42) 71.99%, rgba(255,255,255,.50) 73.93%, rgba(255,255,255,.44) 75.04%, rgba(255,255,255,.30) 76.71%, rgba(70,78,84,.12) 78.93%, rgba(46,54,60,.16) 81.92%, rgba(38,46,52,.18) 100%), repeating-linear-gradient(90deg, rgba(255,255,255,0) 0, rgba(255,255,255,0) calc(25% - 1px), rgba(40,50,54,.12) calc(25% - 1px), rgba(40,50,54,.12) 25%); background-size: 100% 100%, 100% 5px; background-position: 0 0, 0 100%; background-repeat: no-repeat, no-repeat; border: 1px solid rgba(24, 56, 42, .12); box-shadow: 0 4px 14px rgba(20, 50, 40, .08), inset 0 1px 0 rgba(255, 255, 255, .42); backdrop-filter: blur(8px); white-space: nowrap; text-shadow: 0 1px 0 rgba(255, 255, 255, .35); }
+ .tagline { position: relative; overflow: hidden; margin: 5px 0 0; min-width: clamp(96px, 16vw, 140px); font-size: 10.5px; font-weight: 650; letter-spacing: .005em; color: #3d564b; display: inline-flex; align-items: center; justify-content: center; gap: 4px; padding: 2px 8px; border-radius: 99px; background-color: rgba(255, 255, 252, .16); background-image: linear-gradient(90deg, rgba(38,46,52,.10) 0%, rgba(46,54,60,.09) 22.19%, rgba(70,78,84,.06) 25.18%, rgba(255,255,255,.16) 27.4%, rgba(255,255,255,.24) 29.07%, rgba(255,255,255,.28) 30.18%, rgba(255,255,255,.23) 32.12%, rgba(255,255,255,.17) 35.18%, rgba(255,255,255,.12) 39.55%, rgba(255,255,255,.12) 64.56%, rgba(255,255,255,.17) 68.93%, rgba(255,255,255,.23) 71.99%, rgba(255,255,255,.28) 73.93%, rgba(255,255,255,.24) 75.04%, rgba(255,255,255,.16) 76.71%, rgba(70,78,84,.06) 78.93%, rgba(46,54,60,.09) 81.92%, rgba(38,46,52,.10) 100%), repeating-linear-gradient(90deg, rgba(255,255,255,0) 0, rgba(255,255,255,0) calc(25% - 1px), rgba(40,50,54,.08) calc(25% - 1px), rgba(40,50,54,.08) 25%); background-size: 100% 100%, 100% 3px; background-position: 0 0, 0 100%; background-repeat: no-repeat, no-repeat; border: 1px solid rgba(24, 56, 42, .08); box-shadow: 0 2px 8px rgba(20, 50, 40, .05), inset 0 1px 0 rgba(255, 255, 255, .28); backdrop-filter: blur(6px); white-space: nowrap; text-shadow: 0 1px 0 rgba(255, 255, 255, .25); }
  .tagline #liveLabel { position: relative; z-index: 2; font-variant-numeric: tabular-nums; }
  .tagline .live-status { font-weight: 750; }
  .tagline .live-status.online { color: #3b7858; }
  .tagline .live-status.offline { color: #b05643; }
- .tagline .now-line { position: absolute; z-index: 1; top: 0; bottom: 0; left: 50%; width: 2px; margin-left: -1px; background: rgba(38, 52, 56, .42); box-shadow: 0 0 0 1px rgba(255, 255, 255, .28); pointer-events: none; }
+ .tagline .now-line { position: absolute; z-index: 1; top: 0; bottom: 0; left: 50%; width: 1.5px; margin-left: -.75px; background: rgba(38, 52, 56, .28); box-shadow: 0 0 0 1px rgba(255, 255, 255, .2); pointer-events: none; }
  .holo-wrap { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: 9px; }
  .holo-card { position: relative; width: 176px; height: 102px; padding: 10px 12px; border-radius: 13px; overflow: hidden; color: #fff; background: linear-gradient(135deg, #12a3a0 0%, #0c8191 48%, #0a5d7c 100%); box-shadow: 0 10px 26px rgba(9, 63, 82, .28), inset 0 1px 0 rgba(255, 255, 255, .25); display: flex; flex-direction: column; justify-content: space-between; isolation: isolate; flex: 0 0 auto; }
  .holo-card::before { content: ""; position: absolute; inset: -34% -22% auto auto; width: 150px; height: 150px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, rgba(255, 255, 255, .28), rgba(255, 255, 255, 0) 62%); z-index: -1; }
@@ -201,7 +201,7 @@ css
   .about-btn span { display: none; }
   .title-wrap { grid-column: 2; padding-top: 2px; }
   h1 { font-size: 25px; text-align: center; }
-  .tagline { font-size: 10.5px; margin-top: 5px; padding: 3px 8px; gap: 5px; }
+  .tagline { font-size: 9.5px; margin-top: 4px; padding: 2px 6px; gap: 4px; }
   .holo-wrap { grid-column: 3; gap: 6px; }
   .holo-card { width: 116px; height: 70px; padding: 7px 8px; border-radius: 10px; }
   .holo-logo { font-size: 14px; }
@@ -252,7 +252,7 @@ css
   .refill-btn { padding: 7px 7px; font-size: 11px; }
   .refill-plus { display: none; }
   h1 { font-size: 22px; }
-  .tagline { font-size: 9.5px; padding: 3px 6px; }
+  .tagline { font-size: 8.5px; padding: 2px 5px; }
  }
  @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -377,6 +377,7 @@ oahuBeachesData
 
 script
  (async function () {
+  // Ohbus map runtime. Street, beach, schedule, and basemap data are embedded above as JSON scripts.
   'use strict';
   // ---------- helpers ----------
   const $ = id => document.getElementById(id);
@@ -631,28 +632,28 @@ script
     const rise = sun.rise;
     const set = sun.set;
     const stops = [
-     [0, 'rgba(38,46,52,.18)'],
-     [rise - 105, 'rgba(46,54,60,.16)'],
-     [rise - 62, 'rgba(70,78,84,.12)'],
-     [rise - 30, 'rgba(255,255,255,.30)'],
-     [rise - 6, 'rgba(255,255,255,.44)'],
-     [rise + 10, 'rgba(255,255,255,.50)'],
-     [rise + 38, 'rgba(255,255,255,.42)'],
-     [rise + 82, 'rgba(255,255,255,.32)'],
-     [rise + 145, 'rgba(255,255,255,.25)'],
-     [set - 145, 'rgba(255,255,255,.25)'],
-     [set - 82, 'rgba(255,255,255,.32)'],
-     [set - 38, 'rgba(255,255,255,.42)'],
-     [set - 10, 'rgba(255,255,255,.50)'],
-     [set + 6, 'rgba(255,255,255,.44)'],
-     [set + 30, 'rgba(255,255,255,.30)'],
-     [set + 62, 'rgba(70,78,84,.12)'],
-     [set + 105, 'rgba(46,54,60,.16)'],
-     [1440, 'rgba(38,46,52,.18)'],
+     [0, 'rgba(38,46,52,.10)'],
+     [rise - 105, 'rgba(46,54,60,.09)'],
+     [rise - 62, 'rgba(70,78,84,.06)'],
+     [rise - 30, 'rgba(255,255,255,.16)'],
+     [rise - 6, 'rgba(255,255,255,.24)'],
+     [rise + 10, 'rgba(255,255,255,.28)'],
+     [rise + 38, 'rgba(255,255,255,.23)'],
+     [rise + 82, 'rgba(255,255,255,.17)'],
+     [rise + 145, 'rgba(255,255,255,.12)'],
+     [set - 145, 'rgba(255,255,255,.12)'],
+     [set - 82, 'rgba(255,255,255,.17)'],
+     [set - 38, 'rgba(255,255,255,.23)'],
+     [set - 10, 'rgba(255,255,255,.28)'],
+     [set + 6, 'rgba(255,255,255,.24)'],
+     [set + 30, 'rgba(255,255,255,.16)'],
+     [set + 62, 'rgba(70,78,84,.06)'],
+     [set + 105, 'rgba(46,54,60,.09)'],
+     [1440, 'rgba(38,46,52,.10)'],
     ];
     const pct = m => (clamp(m, 0, 1440) / 1440 * 100).toFixed(2) + '%';
     const sky = stops.map(s => s[1] + ' ' + pct(s[0])).join(',');
-    const ticks = 'repeating-linear-gradient(90deg, rgba(255,255,255,0) 0, rgba(255,255,255,0) calc(25% - 1px), rgba(40,50,54,.12) calc(25% - 1px), rgba(40,50,54,.12) 25%)';
+    const ticks = 'repeating-linear-gradient(90deg, rgba(255,255,255,0) 0, rgba(255,255,255,0) calc(25% - 1px), rgba(40,50,54,.08) calc(25% - 1px), rgba(40,50,54,.08) 25%)';
     bar.style.backgroundImage = 'linear-gradient(90deg,' + sky + '),' + ticks;
     bar.title = 'Sunrise ' + fmtClock(rise) + ' \u00b7 Sunset ' + fmtClock(set) + ' HST \u00b7 ' + bar.dataset.title;
    }
@@ -1177,7 +1178,7 @@ script
       a = a * a * (3 - 2 * a);
       const neutral = 1 - Math.min(1, Math.max(0, (sat - 0.16) * 2.4));
       a *= neutral;
-      const alpha = Math.round(a * 195);
+      const alpha = Math.round(a * 240);
       if (alpha <= 2) { d[i + 3] = 0; continue; }
       const cg = Math.min(255, Math.round(195 + Math.max(0, lum - 150) * 0.55));
       d[i] = cg;
@@ -1206,7 +1207,7 @@ script
     const nw = project(satOverlay.north, satOverlay.west);
     const se = project(satOverlay.south, satOverlay.east);
     ctx.save();
-    ctx.globalAlpha = 0.9;
+    ctx.globalAlpha = 0.95;
     ctx.imageSmoothingEnabled = true;
     if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high';
     if ('filter' in ctx) ctx.filter = 'blur(4px)';
