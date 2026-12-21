@@ -451,7 +451,7 @@ script
   let codeToRouteId = new Map();
   // ---------- optional layers (advanced settings) ----------
   const OPTION_KEYS = ['buses', 'streets', 'waves', 'temperature', 'wind', 'clouds', 'radar'];
-  const settings = { buses: true, streets: false, waves: false, temperature: false, wind: false, clouds: false, radar: false };
+  const settings = { buses: true, streets: true, waves: false, temperature: false, wind: false, clouds: false, radar: false };
   const WEATHER_POINTS = [[21.3, -158.08], [21.3, -157.8], [21.3, -157.73], [21.3, -157.66], [21.37, -158.08], [21.37, -157.87], [21.37, -157.8], [21.37, -157.73], [21.44, -158.15], [21.44, -158.08], [21.44, -158.01], [21.44, -157.94], [21.44, -157.87], [21.51, -158.22], [21.51, -158.15], [21.51, -158.08], [21.51, -158.01], [21.51, -157.94], [21.51, -157.87], [21.58, -158.15], [21.58, -158.08], [21.58, -158.01], [21.58, -157.94], [21.65, -158.01], [21.65, -157.94]];
   const OPEN_METEO_FORECAST = 'https://api.open-meteo.com/v1/forecast';
   const OPEN_METEO_MARINE = 'https://marine-api.open-meteo.com/v1/marine';
@@ -1552,7 +1552,7 @@ script
    if (settings.temperature || settings.wind) drawWeatherPoints(zoomRel, labelBoxes);
    // Skyline track (always visible unless its route is hidden)
    const skyState = skyRoute ? routeStateOf(skyRoute.id) : 'normal';
-   const skyHidden = skyState === 'hidden';
+   const skyHidden = skyState === 'hidden' || !settings.buses;
    const skyW = 3.3 * clamp(Math.sqrt(zoomRel), 0.9, 2.4);
    if (skyShape && !skyHidden) {
     ctx.beginPath();
@@ -1572,6 +1572,7 @@ script
    for (const routeId of selectedRoutes) {
     const route = routes.get(routeId);
     if (!route) continue;
+    if (route.rail && !settings.buses) continue;
     const color = route.rail ? RAIL_SEL : route.selColor;
     for (const sid of mainShapes.get(routeId) || []) {
      if (!routeShapes.has(sid)) routeShapes.set(sid, color);
