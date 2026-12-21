@@ -504,7 +504,7 @@ h1 a { text-decoration: none; pointer-events: auto; }
   hasInteracted = false;
   fitScale = f.scale;
   minScale = fitScale * 0.85;
-  maxScale = fitScale * 120;
+  maxScale = fitScale * 360;
   cam.scale = f.scale;
   cam.cx = (ISLAND.west + ISLAND.east) / 2;
   const targetY = f.top + (H - f.top - f.bottom) / 2;
@@ -1100,13 +1100,15 @@ function getOffs(trip) {
    const p = project(s.mid[0], s.mid[1]);
    if (p[0] < -80 || p[0] > W + 80 || p[1] < -40 || p[1] > H + 40) continue;
    const isMajor = s.prio <= 2;
-   ctx.font = (isMajor ? '750 10.5px ' : '600 9.5px ') + FONT;
+   const zoomBoost = clamp(Math.pow(Math.max(1, zoomRel), 0.28), 1, 3);
+   const fs = (isMajor ? 10.5 : 9.5) * zoomBoost;
+   ctx.font = (isMajor ? '750 ' : '600 ') + fs.toFixed(1) + 'px ' + FONT;
    const tw = ctx.measureText(s.name).width;
    if (s.segPx * cam.scale < tw + 10) continue;
    const c = Math.abs(Math.cos(s.angle));
    const sn = Math.abs(Math.sin(s.angle));
-   const hw = (tw * c + 10 * sn) / 2 + 3;
-   const hh = (tw * sn + 10 * c) / 2 + 2;
+   const hw = (tw * c + fs * sn) / 2 + 3;
+   const hh = (tw * sn + fs * c) / 2 + 2;
    const x0 = p[0] - hw, x1 = p[0] + hw, y0 = p[1] - hh, y1 = p[1] + hh;
    if (overlapBox(boxes, x0, y0, x1, y1)) continue;
    const n = shown.get(s.name) || 0;
@@ -1118,7 +1120,7 @@ function getOffs(trip) {
    ctx.rotate(s.angle);
    ctx.textAlign = 'center';
    ctx.textBaseline = 'middle';
-   ctx.lineWidth = 3;
+   ctx.lineWidth = Math.max(3, fs * 0.32);
    ctx.lineJoin = 'round';
    ctx.strokeStyle = 'rgba(247,250,241,.94)';
    ctx.strokeText(s.name, 0, 0);
@@ -2302,7 +2304,7 @@ function drawUserMarker() {
   const f = calcFit();
   fitScale = f.scale;
   minScale = fitScale * 0.85;
-  maxScale = fitScale * 120;
+  maxScale = fitScale * 360;
   if (!ready) return;
   if (!hasInteracted) resetView();
   else {
