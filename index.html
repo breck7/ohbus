@@ -264,7 +264,7 @@ h1 a { text-decoration: none; pointer-events: auto; }
  <button class="about-btn" id="aboutBtn" type="button" aria-haspopup="dialog" aria-controls="aboutDialog" aria-label="About Ohbus" title="About Ohbus"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.4 9.3c.2-1.5 1.3-2.6 2.9-2.6 1.6 0 2.8 1.1 2.8 2.6 0 1.2-.6 1.9-1.6 2.5-.8.5-1.1.9-1.1 1.7" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><circle cx="12.3" cy="16.7" r="1.2" fill="currentColor"/></svg><span>About</span></button>
  <div class="title-wrap">
   <h1><a href="./">Ohbus</a></h1>
-  <p class="tagline" id="dayBar" title="I wanted a better TheBus website that is a single file, open source, works offline, and (ventually) where reloading Holo card actually works."><span class="now-line" id="nowLine" aria-hidden="true"></span><span id="liveLabel"><span id="liveClock">— HST</span> · <span id="liveStatus" class="live-status online">online</span></span></p>
+  <p class="tagline" id="dayBar"><span class="now-line" id="nowLine" aria-hidden="true"></span><span id="liveLabel"><span id="liveClock">— HST</span> · <span id="liveStatus" class="live-status online">online</span></span></p>
  </div>
  <div class="holo-wrap">
   <div class="holo-card" id="holoCard" role="group" aria-label="Holo card balance">
@@ -592,6 +592,7 @@ h1 a { text-decoration: none; pointer-events: auto; }
  const SUN_LAT = 21.3069;
  const SUN_LON = -157.8583;
  let dayBarDate = 0;
+ let dayBarSun = null;
  function sunTimes(dateInt) {
   const y = Math.floor(dateInt / 10000);
   const mo = Math.floor(dateInt / 100) % 100;
@@ -617,8 +618,8 @@ h1 a { text-decoration: none; pointer-events: auto; }
   const line = $('nowLine');
   if (dayBarDate !== h.dateInt) {
    dayBarDate = h.dateInt;
-   if (!bar.dataset.title) bar.dataset.title = bar.title;
-   const sun = sunTimes(h.dateInt);
+   dayBarSun = sunTimes(h.dateInt);
+   const sun = dayBarSun;
    const rise = sun.rise;
    const set = sun.set;
    const stops = [
@@ -645,7 +646,27 @@ h1 a { text-decoration: none; pointer-events: auto; }
    const sky = stops.map(s => s[1] + ' ' + pct(s[0])).join(',');
    const ticks = 'repeating-linear-gradient(90deg, rgba(255,255,255,0) 0, rgba(255,255,255,0) calc(25% - 1px), rgba(40,50,54,.08) calc(25% - 1px), rgba(40,50,54,.08) 25%)';
    bar.style.backgroundImage = 'linear-gradient(90deg,' + sky + '),' + ticks;
-   bar.title = 'Sunrise ' + fmtClock(rise) + ' \u00b7 Sunset ' + fmtClock(set) + ' HST \u00b7 ' + bar.dataset.title;
+  }
+  const sun = dayBarSun;
+  if (sun) {
+   const rise = sun.rise;
+   const set = sun.set;
+   const now = h.minutes;
+   const unit = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+   let status;
+   if (now >= rise && now < set) {
+    status = unit(Math.max(1, Math.ceil(set - now)), 'minute') + ' of light left';
+   } else {
+    const until = now < rise ? rise - now : 1440 - now + rise;
+    const total = Math.max(1, Math.round(until));
+    const hh = Math.floor(total / 60);
+    const mm = total % 60;
+    const parts = [];
+    if (hh) parts.push(unit(hh, 'hour'));
+    if (mm) parts.push(unit(mm, 'minute'));
+    status = parts.join(' ') + ' until light';
+   }
+   bar.title = 'Sunrise ' + fmtClock(rise) + ' \u00b7 Sunset ' + fmtClock(set) + ' HST \u00b7 ' + status;
   }
   line.style.left = (h.minutes / 1440 * 100).toFixed(4) + '%';
  }
