@@ -1,0 +1,199 @@
+importOnly
+
+// Live webcams shown on the Ohbus map, as a ScrollSet. Build with: scroll build
+// Shares id, kind, name, lat and lon parsers with thebus.scroll.
+//
+// To add a webcam, copy a block below, give it a new unique id, and change its fields.
+// To remove one, delete its whole block. Use only live streams that allow embedding.
+// Example:
+//   id webcam-example
+//   kind webcam
+//   name Example Beach
+//   area North Shore
+//   lat 21.64
+//   lon -158.06
+//   embedUrl https://www.youtube.com/embed/VIDEO_ID
+//   sourceUrl https://www.youtube.com/watch?v=VIDEO_ID
+//   credit Example Webcam Provider
+//   offsetLat 0
+//   offsetLon 0
+//   mobileOffsetLat 0
+//   mobileOffsetLon 0
+//
+// lat and lon are the camera's actual location.
+// Offsets move the video tile by a fixed number of degrees: positive latitude is north,
+// positive longitude is east. Omit offsets (or set them to 0) to show the tile at the camera itself.
+// mobileOffsetLat and mobileOffsetLon are used on screens narrower than 700 px.
+// If mobile offsets are omitted, phones use the desktop offsets.
+
+areaParser
+ description Area of the island where the webcam is.
+ extends abstractStringMeasureParser
+
+embedUrlParser
+ description Embeddable live video URL.
+ extends abstractStringMeasureParser
+
+sourceUrlParser
+ description Original page for the webcam.
+ extends abstractStringMeasureParser
+
+creditParser
+ description Webcam provider credit.
+ extends abstractStringMeasureParser
+
+offsetLatParser
+ description Fixed latitude offset of the desktop video tile, in degrees.
+ extends abstractStringMeasureParser
+
+offsetLonParser
+ description Fixed longitude offset of the desktop video tile, in degrees.
+ extends abstractStringMeasureParser
+
+mobileOffsetLatParser
+ description Fixed latitude offset of the phone video tile, in degrees.
+ extends abstractStringMeasureParser
+
+mobileOffsetLonParser
+ description Fixed longitude offset of the phone video tile, in degrees.
+ extends abstractStringMeasureParser
+
+webcamsDataParser
+ cue webcamsData
+ description Compile the live webcam list to JavaScript.
+ extends abstractScrollParser
+ javascript
+  buildHtml() {
+   const num = value => value === undefined || value === null || value === "" ? 0 : Number(value)
+   const rows = this.root.concepts.filter(c => c.kind === "webcam").map(c => {
+    const offsetLat = num(c.offsetLat), offsetLon = num(c.offsetLon)
+    const hasMobile = c.mobileOffsetLat !== undefined || c.mobileOffsetLon !== undefined
+    return {
+     name: c.name || "",
+     area: c.area || "",
+     lat: Number(c.lat),
+     lon: Number(c.lon),
+     embedUrl: c.embedUrl || "",
+     sourceUrl: c.sourceUrl || c.embedUrl || "",
+     credit: c.credit || "",
+     offsetLat,
+     offsetLon,
+     mobileOffsetLat: hasMobile ? num(c.mobileOffsetLat) : offsetLat,
+     mobileOffsetLon: hasMobile ? num(c.mobileOffsetLon) : offsetLon,
+    }
+   }).filter(c => c.embedUrl && Number.isFinite(c.lat) && Number.isFinite(c.lon))
+   const data = JSON.stringify(rows).split('<').join(String.fromCharCode(92) + 'u003c')
+   return '<script>window.OHBUS_WEBCAMS = ' + data + ';' + '<\/script>'
+  }
+
+id webcam-waikiki-beach
+kind webcam
+name Waikīkī Beach
+area Waikīkī
+lat 21.2719
+lon -157.8235
+embedUrl https://www.youtube.com/embed/YN_hKunSIg0?playsinline=1&rel=0
+sourceUrl https://www.youtube.com/watch?v=YN_hKunSIg0
+credit Waikīkī Beach Marriott / Ozolio Live
+offsetLat 0.00054
+offsetLon 0.251
+mobileOffsetLat -0.04849
+mobileOffsetLon 0.11903
+
+id webcam-park-shore-diamond-head-view
+kind webcam
+name Park Shore — Diamond Head view
+area Waikīkī
+lat 21.27
+lon -157.8222
+embedUrl https://www.youtube.com/embed/kCPppYpcY_s?playsinline=1&rel=0
+sourceUrl https://www.youtube.com/watch?v=kCPppYpcY_s
+credit Park Shore Waikiki / Ozolio Plus
+offsetLat 0.06349
+offsetLon 0.2497
+mobileOffsetLat -0.11646
+mobileOffsetLon -0.01146
+
+id webcam-south-shore-surf-cam
+kind webcam
+name South Shore Surf Cam
+area Waikīkī
+lat 21.2657
+lon -157.8197
+embedUrl https://www.youtube.com/embed/WIUg8wzhq1g?playsinline=1&rel=0
+sourceUrl https://www.youtube.com/watch?v=WIUg8wzhq1g
+credit Waikīkī Aquarium
+offsetLat -0.00406
+offsetLon 0.14181
+mobileOffsetLat -0.05309
+mobileOffsetLon -0.00566
+
+id webcam-lewers-street
+kind webcam
+name Lewers Street
+area Waikīkī
+lat 21.2765
+lon -157.828
+embedUrl https://www.youtube.com/embed/5F7Z5Ck9L5M?playsinline=1&rel=0
+sourceUrl https://www.youtube.com/watch?v=5F7Z5Ck9L5M
+credit Port of Cams
+offsetLat 0.06779
+offsetLon 0.13351
+mobileOffsetLat -0.11216
+mobileOffsetLon -0.14315
+
+id webcam-ala-moana-magic-island
+kind webcam
+name Ala Moana & Magic Island
+area Honolulu
+lat 21.2865
+lon -157.846
+embedUrl https://www.youtube.com/embed/NWmJ1j3--ho?playsinline=1&rel=0
+sourceUrl https://www.youtube.com/watch?v=NWmJ1j3--ho
+credit I WOZ ERE
+offsetLat -0.01406
+offsetLon 0.04611
+mobileOffsetLat -0.06309
+mobileOffsetLon -0.11685
+
+id webcam-honolulu-harbor
+kind webcam
+name Honolulu Harbor
+area Honolulu
+lat 21.309
+lon -157.875
+embedUrl https://www.youtube.com/embed/2SUGvUIeoUU?playsinline=1&rel=0
+sourceUrl https://www.youtube.com/watch?v=2SUGvUIeoUU
+credit The Bridge Guy
+offsetLat -0.03656
+offsetLon -0.03858
+mobileOffsetLat -0.08559
+mobileOffsetLon -0.21705
+
+id webcam-banzai-pipeline
+kind webcam
+name Banzai Pipeline
+area North Shore
+lat 21.665
+lon -158.052
+embedUrl https://www.youtube.com/embed/Fp7l8XASb9Y?playsinline=1&rel=0
+sourceUrl https://www.youtube.com/watch?v=Fp7l8XASb9Y
+credit explore.org
+offsetLat 0
+offsetLon 0
+mobileOffsetLat 0
+mobileOffsetLon 0
+
+id webcam-ko-olina-golf-club
+kind webcam
+name Ko Olina Golf Club
+area West side
+lat 21.33539
+lon -158.0569
+embedUrl https://manage.hdrelay.com/webPlayer/iframe/5d84f91e-29c4-4492-9cae-30746b134cec
+sourceUrl https://www.koolinagolf.com/live-webcam/
+credit Ko Olina Golf Club / HD Relay
+offsetLat 0
+offsetLon 0
+mobileOffsetLat 0
+mobileOffsetLon 0
