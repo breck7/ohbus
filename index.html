@@ -7,11 +7,11 @@
  <style>@media print {.doNotPrint {display: none !important;}}</style>
  <link rel="canonical" href="https://breck7.github.io/ohbus/">
  <meta name="viewport" content="width=device-width,initial-scale=1">
- <meta name="description" content="Every bus on Oʻahu, right now, with Skyline trains, routes on click, and your Holo card. Built on the published TheBus and Skyline schedule — works offline.">
+ <meta name="description" content="Every bus on Oʻahu, right now, with Skyline trains, routes on click, and your Holo card. Live TheBus GPS locations, with the published schedule as a fallback — works offline.">
  <meta name="keywords" content="Oahu bus, TheBus, Skyline, Honolulu, Holo card, transit map, live map, offline, GTFS">
  <meta name="generator" content="Scroll v181.2.0">
  <meta property="og:title" content="Ohbus — Every Oʻahu bus, right now">
- <meta property="og:description" content="Every bus on Oʻahu, right now, with Skyline trains, routes on click, and your Holo card. Built on the published TheBus and Skyline schedule — works offline.">
+ <meta property="og:description" content="Every bus on Oʻahu, right now, with Skyline trains, routes on click, and your Holo card. Live TheBus GPS locations, with the published schedule as a fallback — works offline.">
  <meta property="og:image" content="https://breck7.github.io/ohbus/og.png">
  <link rel="icon" href="favicon.svg">
  <link rel="source" type="application/git" title="Source Code Repository" href="readme.scroll">
@@ -44,6 +44,9 @@ h1 a { text-decoration: none; pointer-events: auto; }
 .tagline .live-status { font-weight: 750; }
 .tagline .live-status.online { color: #3b7858; }
 .tagline .live-status.offline { color: #b05643; }
+.tagline .live-status.scheduled { color: #965a12; }
+button.live-status { pointer-events: auto; margin: 0; padding: 0 1px; border: 0; background: none; font: inherit; font-weight: 750; line-height: inherit; cursor: pointer; text-decoration: underline dotted; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+button.live-status:hover { text-decoration-style: solid; }
 .tagline .now-line { position: absolute; z-index: 1; top: 0; bottom: 0; left: 50%; width: 1.5px; margin-left: -.75px; background: rgba(38, 52, 56, .28); box-shadow: 0 0 0 1px rgba(255, 255, 255, .2); pointer-events: none; }
 .holo-wrap { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: 9px; }
 .holo-card { position: relative; width: 176px; height: 102px; padding: 10px 12px; border-radius: 13px; overflow: hidden; color: #fff; background: linear-gradient(135deg, #12a3a0 0%, #0c8191 48%, #0a5d7c 100%); box-shadow: 0 10px 26px rgba(9, 63, 82, .28), inset 0 1px 0 rgba(255, 255, 255, .25); display: flex; flex-direction: column; justify-content: space-between; isolation: isolate; flex: 0 0 auto; }
@@ -105,6 +108,9 @@ h1 a { text-decoration: none; pointer-events: auto; }
 .meta-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 3px 8px; font-size: 10.5px; color: #63796c; line-height: 1.35; text-align: center; }
 .meta-row .sep { opacity: .5; }
 .meta-row #feedNote { color: #965a12; font-weight: 700; }
+.live-note-wrap { position: relative; height: 22px; pointer-events: none; }
+#liveNote { position: absolute; top: 4px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 24px); box-sizing: border-box; padding: 0; background: none; color: rgba(50, 76, 68, .78); text-shadow: 0 0 3px rgba(255, 255, 252, .9); font-size: 10.5px; font-weight: 500; line-height: 1.3; text-align: center; }
+#liveNote.warn { color: rgba(128, 80, 14, .9); }
 #tooltip { position: fixed; z-index: 30; pointer-events: none; padding: 8px 10px; border-radius: 10px; background: rgba(15, 32, 24, .95); color: #f2f8f4; font-size: 12px; line-height: 1.3; box-shadow: 0 10px 26px rgba(5, 20, 15, .28); max-width: 250px; }
 #tooltip strong { display: block; font-size: 12.5px; font-weight: 750; }
 #tooltip span { display: block; margin-top: 2px; color: #a9c8b8; font-size: 11px; }
@@ -249,6 +255,18 @@ h1 a { text-decoration: none; pointer-events: auto; }
  h1 { font-size: 22px; }
  .tagline { font-size: 8.5px; padding: 2px 5px; }
 }
+@media (max-width: 720px) {
+ .live-note-wrap { position: static; height: 0; }
+ #liveNote { position: fixed; top: calc(10px + 70px + 6px); font-size: 10px; }
+ #toast { top: 112px; }
+}
+@media (max-width: 420px) {
+ #liveNote { top: calc(10px + 64px + 6px); }
+}
+@media (min-width: 721px) and (max-width: 1040px) {
+ #liveNote { position: fixed; top: 122px; }
+ #toast { top: 152px; }
+}
 @media (prefers-reduced-motion: reduce) {
  *, *::before, *::after { animation: none !important; transition: none !important; }
 }
@@ -264,7 +282,8 @@ h1 a { text-decoration: none; pointer-events: auto; }
  <button class="about-btn" id="aboutBtn" type="button" aria-haspopup="dialog" aria-controls="aboutDialog" aria-label="About Ohbus" title="About Ohbus"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.4 9.3c.2-1.5 1.3-2.6 2.9-2.6 1.6 0 2.8 1.1 2.8 2.6 0 1.2-.6 1.9-1.6 2.5-.8.5-1.1.9-1.1 1.7" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><circle cx="12.3" cy="16.7" r="1.2" fill="currentColor"/></svg><span>About</span></button>
  <div class="title-wrap">
   <h1><a href="./">Ohbus</a></h1>
-  <p class="tagline" id="dayBar"><span class="now-line" id="nowLine" aria-hidden="true"></span><span id="liveLabel"><span id="liveClock">— HST</span> · <span id="liveStatus" class="live-status online">online</span></span></p>
+  <p class="tagline" id="dayBar"><span class="now-line" id="nowLine" aria-hidden="true"></span><span id="liveLabel"><span id="liveClock">— HST</span> · <button id="liveStatus" class="live-status online" type="button" aria-pressed="true" title="Live bus locations from TheBus GPS. Click to turn live tracking off and show scheduled positions.">online</button></span></p>
+  <div class="live-note-wrap"><span id="liveNote">Loading live bus locations · showing scheduled positions</span></div>
  </div>
  <div class="holo-wrap">
   <div class="holo-card" id="holoCard" role="group" aria-label="Holo card balance">
@@ -335,7 +354,8 @@ h1 a { text-decoration: none; pointer-events: auto; }
    </div>
   </div>
   <p class="about-copy">I wanted a simple single page bus app that also works offline and is open source and where its easy to refill Holo card (coming soon).</p>
-  <p class="about-copy">Map from OpenStreetMap · Schedule from TheBus + Skyline GTFS · Weather from Open-Meteo · Satellite from NASA GIBS · Radar from Iowa Environmental Mesonet</p>
+  <p class="about-copy">Buses show live GPS locations from TheBus. If live locations are turned off or unavailable, buses follow the published schedule. Skyline trains follow the published schedule.</p>
+  <p class="about-copy">Map from OpenStreetMap · Live bus GPS and schedule from TheBus GTFS · Schedule from Skyline GTFS · Weather from Open-Meteo · Satellite from NASA GIBS · Radar from Iowa Environmental Mesonet</p>
   <div class="about-credit">
    <p class="about-by">Created by Breck Yunits</p>
    <p class="about-links"><a href="https://x.com/breckyunits" target="_blank" rel="noopener noreferrer">@breckyunits</a><a href="https://github.com/breck7" target="_blank" rel="noopener noreferrer">GitHub</a><a href="mailto:breck@knowbooks.com">breck@knowbooks.com</a></p>
@@ -684,6 +704,8 @@ h1 a { text-decoration: none; pointer-events: auto; }
   try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (err) {}
  }
  function syncLayerButtons() {
+  document.getElementById('bottombar').hidden = !settings.buses;
+  document.getElementById('liveNote').hidden = !settings.buses;
   for (const el of document.querySelectorAll('.layer-btn')) {
    const on = !!settings[el.dataset.layer];
    el.classList.toggle('on', on);
@@ -1019,6 +1041,12 @@ function getOffs(trip) {
  }
  const trainPath = typeof Path2D !== 'undefined' ? new Path2D('M12 2c-4 0-8 .5-8 4v9.5C4 17.43 5.57 19 7.5 19L6 20.5v.5h2.23l2-2H14l2 2h2v-.5L16.5 19c1.93 0 3.5-1.57 3.5-3.5V6c0-3.5-3.58-4-8-4zM7.5 17c-.83 0-1.5-.67-1.5-1.5S6.67 14 7.5 14s1.5.67 1.5 1.5S8.33 17 7.5 17zm3.5-7H6V6h5v4zm2 0V6h5v4h-5zm3.5 7c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z') : null;
  function drawMarker(m) {
+  const faded = !!m.item.stale;
+  if (faded) ctx.globalAlpha = 0.45;
+  drawMarkerShape(m);
+  if (faded) ctx.globalAlpha = 1;
+ }
+ function drawMarkerShape(m) {
   const x = m.x;
   const y = m.y;
   const r = m.r;
@@ -1740,6 +1768,7 @@ function drawUserMarker() {
   } else {
    tipTitle.textContent = 'Route ' + (trip.route.short || trip.route.name) + ' \u00b7 ' + trip.head;
    tipSub.textContent = (m.sel ? 'Click to hide route' : 'Click to show route') + ' \u00b7 trip ends ' + fmtClock(trip.end);
+   if (m.item.live) tipSub.textContent += ' \u00b7 ' + liveItemText(m.item);
   }
   placeTooltip(x, y);
  }
@@ -1754,7 +1783,7 @@ function drawUserMarker() {
  function updateHover(x, y) {
   const m = findMarker(x, y);
   if (m) {
-   hover = { kind: 'marker', id: m.item.trip.id, item: m.item };
+   hover = { kind: 'marker', id: m.item.trip.id, key: markerHoverKey(m.item), item: m.item, x, y };
    canvas.style.cursor = 'pointer';
    showMarkerTooltip(m, x, y);
    return;
@@ -2370,6 +2399,626 @@ function drawUserMarker() {
  }
  window.addEventListener('resize', onResize);
  window.addEventListener('orientationchange', () => setTimeout(onResize, 120));
+ // ---------- live bus locations ----------
+ // TheBus publishes GTFS-realtime vehicle positions about once a minute. Browsers cannot read
+ // thebus.org directly, so ohbus fetches the same file through a small relay (tools/relay-worker.js).
+ const LIVE_URL = 'https://ohbus-relay.breck7.workers.dev/vehloc';
+ const LIVE_KEY = 'ohbus.live.v1';
+ const LIVE_SNAP_M = 150;
+ const LIVE_STALE_S = 180;
+ const LIVE_DROP_S = 900;
+ const LIVE_FEED_MAX_AGE_S = 300;
+ const LIVE_MOVE_M = 12;
+ let livePref = true;
+ let liveFeed = null;
+ let liveTracks = new Map();
+ let liveTripIndex = null;
+ let liveTimer = 0;
+ let liveAbort = null;
+ let liveFetching = false;
+ let liveFailures = 0;
+ let liveError = '';
+ let liveAnim = 0;
+ let liveApplied = false;
+ let liveShown = '';
+ function loadLivePref() {
+  try { livePref = localStorage.getItem(LIVE_KEY) !== 'off'; } catch (err) { livePref = true; }
+ }
+ function saveLivePref() {
+  try { localStorage.setItem(LIVE_KEY, livePref ? 'on' : 'off'); } catch (err) {}
+ }
+ // Minimal protobuf reader for the GTFS-realtime vehicle positions feed.
+ function pbFields(b, start, end, fn) {
+  let i = start;
+  while (i < end) {
+   let key = 0;
+   let shift = 1;
+   for (;;) {
+    if (i >= end) throw new Error('truncated feed');
+    const c = b[i++];
+    key += (c & 0x7f) * shift;
+    if (!(c & 0x80)) break;
+    shift *= 128;
+    if (shift > 2 ** 35) throw new Error('bad feed');
+   }
+   const field = Math.floor(key / 8);
+   const wire = key & 7;
+   if (wire === 0) {
+    // BigInt keeps negative int32/int64 values (10-byte varints) exact; doubles would round them.
+    let v = 0n;
+    let s = 0n;
+    for (;;) {
+     if (i >= end) throw new Error('truncated feed');
+     const c = b[i++];
+     v |= BigInt(c & 0x7f) << s;
+     if (!(c & 0x80)) break;
+     s += 7n;
+    }
+    fn(field, wire, Number(BigInt.asIntN(64, v)), 0, 0);
+   } else if (wire === 2) {
+    let n = 0;
+    let s = 1;
+    for (;;) {
+     if (i >= end) throw new Error('truncated feed');
+     const c = b[i++];
+     n += (c & 0x7f) * s;
+     if (!(c & 0x80)) break;
+     s *= 128;
+    }
+    if (i + n > end) throw new Error('truncated feed');
+    fn(field, wire, 0, i, i + n);
+    i += n;
+   } else if (wire === 5) {
+    if (i + 4 > end) throw new Error('truncated feed');
+    fn(field, wire, 0, i, i + 4);
+    i += 4;
+   } else if (wire === 1) {
+    if (i + 8 > end) throw new Error('truncated feed');
+    fn(field, wire, 0, i, i + 8);
+    i += 8;
+   } else throw new Error('bad feed');
+  }
+ }
+ const pbText = (b, s, e) => new TextDecoder().decode(b.subarray(s, e));
+ function decodeVehicles(buffer) {
+  const b = new Uint8Array(buffer);
+  const view = new DataView(b.buffer, b.byteOffset, b.byteLength);
+  const out = { timestamp: 0, vehicles: [] };
+  pbFields(b, 0, b.length, (field, wire, v, s, e) => {
+   if (field === 1 && wire === 2) {
+    pbFields(b, s, e, (f2, w2, v2) => {
+     if (f2 === 3 && w2 === 0) out.timestamp = v2;
+    });
+   } else if (field === 2 && wire === 2) {
+    pbFields(b, s, e, (f2, w2, v2, s2, e2) => {
+     if (f2 !== 4 || w2 !== 2) return;
+     const veh = { trip: '', startDate: '', lat: NaN, lon: NaN, ts: 0, id: '' };
+     pbFields(b, s2, e2, (f3, w3, v3, s3, e3) => {
+      if (f3 === 1 && w3 === 2) {
+       pbFields(b, s3, e3, (f4, w4, v4, s4, e4) => {
+        if (f4 === 1 && w4 === 2) veh.trip = pbText(b, s4, e4);
+        else if (f4 === 3 && w4 === 2) veh.startDate = pbText(b, s4, e4);
+       });
+      } else if (f3 === 2 && w3 === 2) {
+       pbFields(b, s3, e3, (f4, w4, v4, s4) => {
+        if (w4 !== 5) return;
+        if (f4 === 1) veh.lat = view.getFloat32(s4, true);
+        else if (f4 === 2) veh.lon = view.getFloat32(s4, true);
+       });
+      } else if (f3 === 5 && w3 === 0) veh.ts = v3;
+      else if (f3 === 8 && w3 === 2) {
+       pbFields(b, s3, e3, (f4, w4, v4, s4, e4) => {
+        if (f4 === 1 && w4 === 2) veh.id = pbText(b, s4, e4);
+       });
+      }
+     });
+     out.vehicles.push(veh);
+    });
+   }
+  });
+  return out;
+ }
+ function liveTripLookup(id) {
+  if (!liveTripIndex) {
+   liveTripIndex = new Map();
+   for (const raw of D.trips) {
+    const pat = patterns[raw[1]];
+    const route = pat && routes.get(pat.routeId);
+    if (!route || !pat.shape) continue;
+    const times = raw[4];
+    const n = times.length >> 1;
+    liveTripIndex.set(raw[0], { id: raw[0], pat, route, start: raw[3], end: raw[3] + parseInt(times.slice((n - 1) * 2, n * 2), 36), times, block: raw[5], head: headsigns[raw[6]] || '', offs: null, rail: route.rail });
+   }
+  }
+  return liveTripIndex.get(id) || null;
+ }
+ // Minutes on the trip's service-day clock (past 1440 after midnight) for a unix time.
+ function serviceMinutes(unixS, startDate) {
+  const t = hstNow(unixS * 1000);
+  let m = t.minutes;
+  if (startDate && /^\d{8}$/.test(startDate)) {
+   const sd = +startDate;
+   if (sd !== t.dateInt) {
+    if (shiftDate(sd, 1) === t.dateInt) m += 1440;
+    else if (shiftDate(sd, -1) === t.dateInt) m -= 1440;
+   }
+  }
+  return m;
+ }
+ // Closest point on a shape to (lat, lon), preferring the candidate nearest hintAlong when the shape passes nearby more than once.
+ function snapToShape(shape, lat, lon, hintAlong) {
+  const pts = shape.pts;
+  const cum = shape.cum;
+  const kx = 111320 * Math.cos(lat * RAD);
+  const cands = [];
+  let best = Infinity;
+  for (let i = 1; i < pts.length; i++) {
+   const ax = (pts[i - 1][1] - lon) * kx;
+   const ay = (pts[i - 1][0] - lat) * 110540;
+   const bx = (pts[i][1] - lon) * kx;
+   const by = (pts[i][0] - lat) * 110540;
+   const dx = bx - ax;
+   const dy = by - ay;
+   const L = dx * dx + dy * dy;
+   let f = L > 0 ? -(ax * dx + ay * dy) / L : 0;
+   f = f < 0 ? 0 : f > 1 ? 1 : f;
+   const d = Math.hypot(ax + dx * f, ay + dy * f);
+   const seg = cum[i] - cum[i - 1];
+   cands.push({ d, along: cum[i - 1] + seg * f });
+   if (d < best) best = d;
+  }
+  let pick = null;
+  for (const c of cands) {
+   if (c.d > best + 25) continue;
+   if (!pick) pick = c;
+   else if (hintAlong != null) {
+    if (Math.abs(c.along - hintAlong) < Math.abs(pick.along - hintAlong)) pick = c;
+   } else if (c.d < pick.d) pick = c;
+  }
+  return pick || { d: Infinity, along: 0 };
+ }
+ function scheduledAlong(trip, m) {
+  const offs = getOffs(trip);
+  const dists = trip.pat.dists;
+  const rel = m - trip.start;
+  const n = Math.min(offs.length, dists.length);
+  if (n < 2) return dists[0] || 0;
+  if (rel <= offs[0]) return dists[0];
+  if (rel >= offs[n - 1]) return dists[n - 1];
+  let lo = 0;
+  let hi = n - 1;
+  while (lo < hi) {
+   const mid = (lo + hi + 1) >> 1;
+   if (offs[mid] <= rel) lo = mid;
+   else hi = mid - 1;
+  }
+  if (lo >= n - 1) lo = n - 2;
+  const span = offs[lo + 1] - offs[lo];
+  const f = span > 0 ? (rel - offs[lo]) / span : 0;
+  return dists[lo] + (dists[lo + 1] - dists[lo]) * f;
+ }
+ // Scheduled minute at which the trip is at this distance along its shape.
+ function scheduledTimeAt(trip, along) {
+  const offs = getOffs(trip);
+  const dists = trip.pat.dists;
+  const n = Math.min(offs.length, dists.length);
+  if (n < 2) return trip.start;
+  if (along <= dists[0]) return trip.start + offs[0];
+  if (along >= dists[n - 1]) return trip.start + offs[n - 1];
+  let lo = 0;
+  let hi = n - 1;
+  while (lo < hi) {
+   const mid = (lo + hi + 1) >> 1;
+   if (dists[mid] <= along) lo = mid;
+   else hi = mid - 1;
+  }
+  if (lo >= n - 1) lo = n - 2;
+  const span = dists[lo + 1] - dists[lo];
+  const f = span > 0 ? (along - dists[lo]) / span : 0;
+  return trip.start + offs[lo] + (offs[lo + 1] - offs[lo]) * f;
+ }
+ const easeInOut = f => (f < 0.5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2);
+ function trackAlong(tr, now) {
+  if (tr.animDur <= 0) return tr.toAlong;
+  const f = (now - tr.animStart) / tr.animDur;
+  if (f >= 1) return tr.toAlong;
+  if (f <= 0) return tr.fromAlong;
+  return tr.fromAlong + (tr.toAlong - tr.fromAlong) * easeInOut(f);
+ }
+ function trackPoint(tr, now) {
+  if (tr.animDur <= 0) return tr.toPt;
+  const f = clamp((now - tr.animStart) / tr.animDur, 0, 1);
+  const e = easeInOut(f);
+  return [tr.fromPt[0] + (tr.toPt[0] - tr.fromPt[0]) * e, tr.fromPt[1] + (tr.toPt[1] - tr.fromPt[1]) * e];
+ }
+ // ---------- live trip matching ----------
+ // TheBus vehicle positions often keep a trip id after that trip has ended: the bus may be laying
+ // over, heading back to the depot, or already running its next trip under the old id. TheBus trip
+ // updates list the trips each vehicle is actually assigned to, so they are used to confirm,
+ // reassign, or drop each vehicle. Without trip updates, a position-and-schedule check is used.
+ const LIVE_TU_URL = 'https://ohbus-relay.breck7.workers.dev/tripupdates';
+ const LIVE_DELAY_SNAP_M = 1000;
+ const LIVE_SEG_PAD_M = 150;
+ const LIVE_MATCH_MIN = 25;
+ const LIVE_END_PAD_M = 250;
+ const LIVE_DONE_GRACE_MIN = 3;
+ let liveTU = null;
+ let liveTUAt = 0;
+ function pbSigned(v) {
+  return v >= 2 ** 63 ? v - 2 ** 64 : v;
+ }
+ function decodeTripUpdates(buffer) {
+  const b = new Uint8Array(buffer);
+  const out = { timestamp: 0, byTrip: new Map(), byVid: new Map() };
+  pbFields(b, 0, b.length, (field, wire, v, s, e) => {
+   if (field === 1 && wire === 2) {
+    pbFields(b, s, e, (f2, w2, v2) => {
+     if (f2 === 3 && w2 === 0) out.timestamp = v2;
+    });
+   } else if (field === 2 && wire === 2) {
+    pbFields(b, s, e, (f2, w2, v2, s2, e2) => {
+     if (f2 !== 3 || w2 !== 2) return;
+     const tu = { trip: '', vid: '', delay: null, startDate: '' };
+     pbFields(b, s2, e2, (f3, w3, v3, s3, e3) => {
+      if (f3 === 1 && w3 === 2) {
+       pbFields(b, s3, e3, (f4, w4, v4, s4, e4) => {
+        if (f4 === 1 && w4 === 2) tu.trip = pbText(b, s4, e4);
+        else if (f4 === 3 && w4 === 2) tu.startDate = pbText(b, s4, e4);
+       });
+      } else if (f3 === 2 && w3 === 2 && tu.delay == null) {
+       pbFields(b, s3, e3, (f4, w4, v4, s4, e4) => {
+        if ((f4 === 2 || f4 === 3) && w4 === 2 && tu.delay == null) {
+         pbFields(b, s4, e4, (f5, w5, v5) => {
+          if (f5 === 1 && w5 === 0) tu.delay = pbSigned(v5) / 60;
+         });
+        }
+       });
+      } else if (f3 === 3 && w3 === 2) {
+       pbFields(b, s3, e3, (f4, w4, v4, s4, e4) => {
+        if (f4 === 1 && w4 === 2) tu.vid = pbText(b, s4, e4);
+       });
+      }
+     });
+     if (!tu.trip) return;
+     out.byTrip.set(tu.trip, tu);
+     if (tu.vid) {
+      let list = out.byVid.get(tu.vid);
+      if (!list) out.byVid.set(tu.vid, list = []);
+      list.push(tu);
+     }
+    });
+   }
+  });
+  return out;
+ }
+ // Where a vehicle sits relative to its trip: snap, distance along, and delay if plausible.
+ function locateOnTrip(trip, lat, lon, reportMin, hint) {
+  const snap = snapToShape(trip.pat.shape, lat, lon, hint);
+  const dists = trip.pat.dists;
+  const d0 = dists[0] || 0;
+  const d1 = dists[dists.length - 1] || 0;
+  const inSeg = snap.d <= LIVE_SNAP_M && snap.along >= d0 - LIVE_SEG_PAD_M && snap.along <= d1 + LIVE_SEG_PAD_M;
+  const delay = snap.d <= LIVE_DELAY_SNAP_M ? reportMin - scheduledTimeAt(trip, snap.along) : null;
+  return { snap, d0, d1, inSeg, delay, atEnd: snap.along >= d1 - LIVE_END_PAD_M };
+ }
+ // Pick the trip a vehicle is running from the trips TheBus assigns to it.
+ function matchAssignedTrip(cands, lat, lon, reportMin) {
+  let best = null;
+  for (const tu of cands) {
+   const trip = liveTripLookup(tu.trip);
+   if (!trip || trip.rail) continue;
+   const loc = locateOnTrip(trip, lat, lon, reportMin, scheduledAlong(trip, reportMin));
+   if (!loc.inSeg || loc.delay == null) continue;
+   const score = tu.delay == null ? Math.abs(loc.delay) : Math.abs(loc.delay - tu.delay);
+   if (!best || score < best.score) best = { trip, tu, score, loc };
+  }
+  if (!best || best.score > LIVE_MATCH_MIN) return null;
+  return best;
+ }
+ // Turn raw vehicle reports into one entry per vehicle, dropping vehicles that are not running a trip.
+ function resolveLiveVehicles(feed, tu) {
+  const groups = new Map();
+  feed.vehicles.forEach((veh, i) => {
+   if (!Number.isFinite(veh.lat) || !Number.isFinite(veh.lon)) return;
+   if (veh.lat < 21.1 || veh.lat > 21.8 || veh.lon < -158.4 || veh.lon > -157.5) return;
+   const key = veh.id || (veh.trip ? 'trip:' + veh.trip : 'anon:' + i);
+   let g = groups.get(key);
+   if (!g) groups.set(key, g = []);
+   g.push(veh);
+  });
+  const out = [];
+  for (const [key, reps] of groups) {
+   const veh = reps[0];
+   const ts = veh.ts || feed.timestamp;
+   const reportMin = serviceMinutes(ts, veh.startDate);
+   let chosen = null;
+   if (tu) {
+    // 1. A reported trip that TheBus still lists as active.
+    let best = null;
+    for (const rep of reps) {
+     if (!rep.trip || !tu.byTrip.has(rep.trip)) continue;
+     const trip = liveTripLookup(rep.trip);
+     if (!trip || trip.rail) continue;
+     const loc = locateOnTrip(trip, rep.lat, rep.lon, reportMin, scheduledAlong(trip, reportMin));
+     const outside = loc.inSeg ? 0 : 1;
+     if (!best || outside < best.outside) best = { trip, outside };
+    }
+    if (best) chosen = best.trip;
+    // 2. Otherwise, a trip TheBus assigns to this vehicle that fits where it is.
+    if (!chosen && veh.id) {
+     const m = matchAssignedTrip(tu.byVid.get(veh.id) || [], veh.lat, veh.lon, reportMin);
+     if (m) chosen = m.trip;
+    }
+    // 3. Otherwise, keep a reported trip only while it is on its route and not past its end.
+    if (!chosen) {
+     for (const rep of reps) {
+      const trip = rep.trip && liveTripLookup(rep.trip);
+      if (!trip || trip.rail) continue;
+      const loc = locateOnTrip(trip, rep.lat, rep.lon, reportMin, scheduledAlong(trip, reportMin));
+      if (loc.inSeg && reportMin <= trip.end + LIVE_DONE_GRACE_MIN) { chosen = trip; break; }
+     }
+    }
+   } else {
+    // No trip updates: use the reported trip, preferring the one whose segment holds the bus.
+    let best = null;
+    for (const rep of reps) {
+     const trip = rep.trip && liveTripLookup(rep.trip);
+     if (!trip || trip.rail) continue;
+     const loc = locateOnTrip(trip, rep.lat, rep.lon, reportMin, scheduledAlong(trip, reportMin));
+     const outside = loc.inSeg ? 0 : 1;
+     if (!best || outside < best.outside) best = { trip, outside, loc };
+    }
+    if (best) {
+     const finished = reportMin > best.trip.end + LIVE_DONE_GRACE_MIN && (!best.loc.inSeg || best.loc.atEnd);
+     if (!finished) chosen = best.trip;
+    }
+   }
+   if (chosen) {
+    const info = tu && tu.byTrip.get(chosen.id);
+    const official = info && info.delay != null && Number.isFinite(info.delay) ? info.delay : null;
+    out.push({ key, veh, trip: chosen, ts, official });
+   }
+  }
+  return out;
+ }
+ function applyLiveFeed(feed, receivedAt) {
+  const next = new Map();
+  // One entry per vehicle, matched to the trip it is actually running.
+  for (const entry of resolveLiveVehicles(feed, liveTU)) {
+   const veh = entry.veh;
+   const trip = entry.trip;
+   const key = entry.key;
+   const ts = entry.ts || feed.timestamp || Math.round(receivedAt / 1000);
+   const prev = liveTracks.get(key);
+   const sameTrip = !!prev && prev.trip.id === trip.id;
+   if (prev && prev.ts > ts) {
+    next.set(key, prev);
+    continue;
+   }
+   const reportMin = serviceMinutes(ts, veh.startDate);
+   const hint = sameTrip && prev.snapped ? prev.toAlong : scheduledAlong(trip, reportMin);
+   const snap = snapToShape(trip.pat.shape, veh.lat, veh.lon, hint);
+   const snapped = snap.d <= LIVE_SNAP_M;
+   // TheBus trip updates give the official delay, which also works when the bus is off its route.
+   const delay = entry.official != null ? entry.official : snapped ? reportMin - scheduledTimeAt(trip, snap.along) : null;
+   // Same report again only if the timestamp and the position are both unchanged.
+   const same = !!prev && prev.ts === ts && prev.lat === veh.lat && prev.lon === veh.lon;
+   const tr = {
+    key, trip, vid: veh.id, ts, lat: veh.lat, lon: veh.lon, snapped, delay,
+    fromAlong: 0, toAlong: snap.along, fromPt: [veh.lat, veh.lon], toPt: [veh.lat, veh.lon],
+    animStart: receivedAt, animDur: 0, heading: prev ? prev.heading : headingAt(trip.pat.shape, snap.along),
+   };
+   if (sameTrip && prev.snapped === snapped && !same) {
+    const gap = clamp((ts - prev.ts) * 1000, 15000, 60000);
+    if (snapped) {
+     const cur = trackAlong(prev, receivedAt);
+     const moved = Math.abs(snap.along - prev.toAlong);
+     tr.toAlong = moved < LIVE_MOVE_M ? prev.toAlong : snap.along;
+     tr.fromAlong = cur;
+     const travel = tr.toAlong - prev.toAlong;
+     if (Math.abs(travel) >= LIVE_MOVE_M && Math.abs(travel) < 6000) tr.heading = headingAt(trip.pat.shape, (tr.toAlong + prev.toAlong) / 2) + (travel < 0 ? Math.PI : 0);
+     if (Math.abs(tr.toAlong - cur) >= LIVE_MOVE_M && Math.abs(tr.toAlong - cur) < 6000) {
+      tr.animDur = gap;
+     } else tr.fromAlong = tr.toAlong;
+    } else {
+     const cur = trackPoint(prev, receivedAt);
+     const moved = distM([prev.lat, prev.lon], [veh.lat, veh.lon]);
+     tr.toPt = moved < LIVE_MOVE_M ? [prev.lat, prev.lon] : [veh.lat, veh.lon];
+     tr.fromPt = cur;
+     const span = distM(cur, tr.toPt);
+     if (moved >= LIVE_MOVE_M) tr.heading = bearing([prev.lat, prev.lon], tr.toPt);
+     if (span >= LIVE_MOVE_M && span < 6000) {
+      tr.animDur = gap;
+     } else tr.fromPt = tr.toPt;
+    }
+   } else if (sameTrip && same) {
+    // Same report again: keep the current animation running (the delay may still change).
+    tr.snapped = prev.snapped;
+    tr.fromAlong = prev.fromAlong;
+    tr.toAlong = prev.toAlong;
+    tr.fromPt = prev.fromPt;
+    tr.toPt = prev.toPt;
+    tr.animStart = prev.animStart;
+    tr.animDur = prev.animDur;
+    tr.heading = prev.heading;
+   } else if (snapped) {
+    tr.fromAlong = tr.toAlong;
+   }
+   next.set(key, tr);
+  }
+  liveTracks = next;
+ }
+ function liveUsable(now) {
+  if (!livePref || !liveFeed || navigator.onLine === false) return false;
+  const age = now / 1000 - liveFeed.timestamp;
+  if (liveFeed.timestamp && age > LIVE_FEED_MAX_AGE_S) return false;
+  if (now - liveFeed.receivedAt > LIVE_FEED_MAX_AGE_S * 1000) return false;
+  return true;
+ }
+ function collectLiveItems(now, items, busBlocks, busRoutes) {
+  const nowS = now / 1000;
+  let moving = false;
+  for (const tr of liveTracks.values()) {
+   const age = nowS - tr.ts;
+   if (age > LIVE_DROP_S) continue;
+   let lat;
+   let lon;
+   let heading = tr.heading;
+   if (tr.snapped) {
+    const along = trackAlong(tr, now);
+    const p = pointAt(tr.trip.pat.shape, along);
+    lat = p[0];
+    lon = p[1];
+    if (tr.animDur > 0 && now < tr.animStart + tr.animDur) moving = true;
+   } else {
+    const p = trackPoint(tr, now);
+    lat = p[0];
+    lon = p[1];
+    if (tr.animDur > 0 && now < tr.animStart + tr.animDur) moving = true;
+   }
+   items.push({ trip: tr.trip, lat, lon, heading, live: tr, stale: age > LIVE_STALE_S });
+   busBlocks.add(tr.trip.block);
+   busRoutes.add(tr.trip.route.id);
+  }
+  return moving;
+ }
+ function scheduleLiveAnim() {
+  if (liveAnim) return;
+  liveAnim = requestAnimationFrame(() => {
+   liveAnim = 0;
+   if (ready && !document.hidden) tick();
+  });
+ }
+ function fmtAgo(seconds) {
+  const s = Math.max(0, Math.round(seconds));
+  if (s < 60) return s + 's ago';
+  return Math.round(s / 60) + ' min ago';
+ }
+ function updateLiveStatus(now) {
+  const el = $('liveStatus');
+  if (!el) return;
+  const usable = liveUsable(now);
+  let text = 'online';
+  let title = 'Live bus locations from TheBus GPS. Click to turn live tracking off and show scheduled positions.';
+  if (!livePref) {
+   text = 'offline';
+   title = 'Live tracking is off: buses follow the published schedule. Click to turn live tracking on.';
+  } else if (!usable) {
+   text = 'scheduled';
+   title = (navigator.onLine === false ? 'No network connection' : liveError ? 'Live bus locations unavailable' : 'Loading live bus locations') + ': showing scheduled positions. Click to turn live tracking off.';
+  }
+  if (liveShown !== text) {
+   liveShown = text;
+   el.textContent = text;
+   el.classList.toggle('online', text === 'online');
+   el.classList.toggle('offline', text === 'offline');
+   el.classList.toggle('scheduled', text === 'scheduled');
+  }
+  el.title = title;
+  el.setAttribute('aria-pressed', livePref ? 'true' : 'false');
+  el.setAttribute('aria-label', 'Live tracking ' + (livePref ? 'on' : 'off') + (livePref && !usable ? ', showing scheduled positions' : '') + '. Toggle live tracking');
+  document.body.classList.toggle('offline', navigator.onLine === false);
+ }
+ function liveNoteText(now, usable) {
+  if (!livePref) return 'Live tracking off \u00b7 buses shown at scheduled positions';
+  if (!usable) {
+   if (!liveError && navigator.onLine !== false && !liveFeed) return 'Loading live bus locations \u00b7 showing scheduled positions';
+   return (navigator.onLine === false ? 'No network connection' : 'Live bus locations unavailable') + ' \u00b7 showing scheduled positions';
+  }
+  return 'Bus GPS updated ' + fmtAgo(now / 1000 - liveFeed.timestamp);
+ }
+ function scheduleLivePoll(ms) {
+  clearTimeout(liveTimer);
+  liveTimer = 0;
+  if (!livePref || document.hidden) return;
+  liveTimer = setTimeout(pollLive, ms);
+ }
+ async function pollLive() {
+  liveTimer = 0;
+  if (!livePref || document.hidden || liveFetching) return;
+  if (navigator.onLine === false) {
+   liveError = 'offline';
+   if (ready) tick();
+   scheduleLivePoll(30000);
+   return;
+  }
+  liveFetching = true;
+  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  liveAbort = ctrl;
+  const timeout = setTimeout(() => { if (ctrl) ctrl.abort(); }, 20000);
+  let nextMs = 60000;
+  try {
+   const signal = ctrl ? ctrl.signal : undefined;
+   // Trip updates are optional: if they fail, vehicles are matched by position and schedule.
+   const tuPromise = fetch(LIVE_TU_URL, { cache: 'no-store', signal }).then(r => (r.ok ? r.arrayBuffer() : null)).catch(() => null);
+   const res = await fetch(LIVE_URL, { cache: 'no-store', signal });
+   if (!res.ok) throw new Error('Live feed HTTP ' + res.status);
+   const buf = await res.arrayBuffer();
+   const feed = decodeVehicles(buf);
+   if (!feed.vehicles.length) throw new Error('Live feed was empty');
+   const tuBuf = await tuPromise;
+   if (!livePref) return;
+   const receivedAt = Date.now();
+   if (tuBuf) {
+    try {
+     const tu = decodeTripUpdates(tuBuf);
+     if (tu.byTrip.size) {
+      liveTU = tu;
+      liveTUAt = receivedAt;
+     }
+    } catch (err) {}
+   }
+   if (liveTU && receivedAt - liveTUAt > LIVE_FEED_MAX_AGE_S * 1000) liveTU = null;
+   const tuStamp = liveTU ? liveTU.timestamp : 0;
+   const changed = !liveFeed || liveFeed.timestamp !== feed.timestamp || liveFeed.tuStamp !== tuStamp;
+   if (changed || !liveTracks.size) applyLiveFeed(feed, receivedAt);
+   liveFeed = { timestamp: feed.timestamp, tuStamp, receivedAt, changedAt: changed || !liveFeed ? receivedAt : liveFeed.changedAt };
+   liveFailures = 0;
+   liveError = '';
+   // The feed refreshes once a minute, around 13 seconds past. Check again soon if it has not changed yet.
+   const sinceChange = receivedAt - liveFeed.changedAt;
+   nextMs = changed ? 55000 : sinceChange > 150000 ? 30000 : 10000;
+  } catch (err) {
+   if (!livePref) return;
+   liveFailures++;
+   liveError = err && err.message ? err.message : 'Live feed failed';
+   nextMs = Math.min(60000, 15000 * liveFailures);
+  } finally {
+   clearTimeout(timeout);
+   liveFetching = false;
+   liveAbort = null;
+  }
+  if (ready) tick();
+  scheduleLivePoll(nextMs);
+ }
+ function setLivePref(on) {
+  livePref = on;
+  saveLivePref();
+  if (!on) {
+   clearTimeout(liveTimer);
+   liveTimer = 0;
+   if (liveAbort) liveAbort.abort();
+   liveTracks = new Map();
+   liveFeed = null;
+   liveError = '';
+  } else {
+   pollLive();
+  }
+  if (ready) tick();
+  else updateLiveStatus(Date.now());
+ }
+ function wireLiveToggle() {
+  const el = $('liveStatus');
+  if (!el) return;
+  el.addEventListener('click', () => setLivePref(!livePref));
+  document.addEventListener('visibilitychange', () => {
+   if (document.hidden) {
+    clearTimeout(liveTimer);
+    liveTimer = 0;
+   } else if (livePref) pollLive();
+  });
+  window.addEventListener('online', () => { if (livePref && !document.hidden) pollLive(); });
+ }
  // ---------- tick ----------
  function setText(el, value, key) {
   if (lastCounts[key] === value) return;
@@ -2386,8 +3035,10 @@ function drawUserMarker() {
   const busBlocks = new Set();
   const busRoutes = new Set();
   const railBlocks = new Set();
+  const live = liveUsable(now);
   for (const trip of plan.today) {
    if (nowMin < trip.start || nowMin >= trip.end) continue;
+   if (live && !trip.rail) continue;
    const pos = tripPosition(trip, nowMin);
    items.push({ trip, lat: pos.lat, lon: pos.lon, heading: pos.heading });
    if (trip.rail) railBlocks.add(trip.block);
@@ -2400,6 +3051,7 @@ function drawUserMarker() {
    const pm = nowMin + 1440;
    for (const trip of plan.prev) {
     if (pm < trip.start || pm >= trip.end) continue;
+    if (live && !trip.rail) continue;
     const pos = tripPosition(trip, pm);
     items.push({ trip, lat: pos.lat, lon: pos.lon, heading: pos.heading });
     if (trip.rail) railBlocks.add(trip.block);
@@ -2409,7 +3061,9 @@ function drawUserMarker() {
     }
    }
   }
+  const moving = live ? collectLiveItems(now, items, busBlocks, busRoutes) : false;
   activeItems = items;
+  liveApplied = live;
   setText($('runningCount'), String(busBlocks.size), 'running');
   setText($('routeCount'), String(busRoutes.size), 'routes');
   setText($('tripCount'), plan.busTrips.toLocaleString('en-US'), 'trips');
@@ -2426,10 +3080,47 @@ function drawUserMarker() {
   } else {
    feedRow.hidden = true;
   }
+  setText($('liveNote'), liveNoteText(now, live), 'liveNote');
+  $('liveNote').classList.toggle('warn', !live);
+  updateLiveStatus(now);
   canvas.setAttribute('aria-label', 'Map of O\u02bbahu with ' + busBlocks.size + ' buses on ' + busRoutes.size + ' routes and ' + railBlocks.size + ' Skyline trains right now. Click a bus to show its route.');
   draw();
+  refreshHoverTooltip();
   clearTimeout(tickTimer);
+  if (moving && !document.hidden) scheduleLiveAnim();
   tickTimer = setTimeout(tick, 1000 - (Date.now() % 1000) + 20);
+ }
+ function markerHoverKey(item) {
+  return item.live ? 'v:' + item.live.key : 't:' + item.trip.id;
+ }
+ function refreshHoverTooltip() {
+  if (!hover || hover.kind !== 'marker' || tooltip.hidden) return;
+  const hm = markers.find(m => markerHoverKey(m.item) === hover.key);
+  if (!hm) {
+   hover = null;
+   canvas.style.cursor = '';
+   hideTooltip();
+   return;
+  }
+  // Keep the tooltip where the pointer is while it is still over the bus; otherwise follow the bus.
+  if (hover.x != null && Math.hypot(hover.x - hm.x, hover.y - hm.y) <= hm.r + 8) showMarkerTooltip(hm, hover.x, hover.y);
+  else {
+   hover.x = hm.x;
+   hover.y = hm.y;
+   showMarkerTooltip(hm, hm.x, hm.y);
+  }
+ }
+ function liveItemText(item) {
+  const tr = item.live;
+  let text;
+  if (tr.delay == null) text = 'live GPS';
+  else {
+   const d = Math.round(tr.delay);
+   text = d >= 1 ? d + ' min late' : d <= -1 ? (-d) + ' min early' : 'on time';
+  }
+  text += ' \u00b7 GPS ' + fmtAgo(Date.now() / 1000 - tr.ts);
+  if (item.stale) text += ' (stale)';
+  return text;
  }
  // ---------- modals ----------
  function openModal(dlg) {
@@ -2543,15 +3234,9 @@ function drawUserMarker() {
  locateBtn.addEventListener('click', () => startLocate('button'));
  // ---------- online label ----------
  function updateOnline() {
-  const online = navigator.onLine !== false;
-  document.body.classList.toggle('offline', !online);
-  const el = $('liveStatus');
-  if (el) {
-   el.textContent = online ? 'online' : 'offline';
-   el.classList.toggle('online', online);
-   el.classList.toggle('offline', !online);
-  }
+  updateLiveStatus(Date.now());
   lastCounts.clock = '';
+  if (ready) tick();
  }
  window.addEventListener('online', updateOnline);
  window.addEventListener('offline', updateOnline);
@@ -2639,7 +3324,9 @@ function drawUserMarker() {
  }
  async function boot() {
   onResize();
+  loadLivePref();
   updateOnline();
+  wireLiveToggle();
   try {
    indexBasemap();
    const text = await gunzipBase64($('thebus-data').textContent.trim());
@@ -2651,6 +3338,7 @@ function drawUserMarker() {
    onResize();
    applySettings();
    tick();
+   if (livePref) pollLive();
    document.addEventListener('visibilitychange', () => {
     if (!document.hidden) {
      clearTimeout(tickTimer);
